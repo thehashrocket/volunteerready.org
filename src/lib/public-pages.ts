@@ -144,7 +144,7 @@ export const PUBLIC_PAGES: PublicPage[] = [
 		label: 'Screening',
 		sitemap: { changeFrequency: 'monthly', priority: 0.7 },
 		og: {
-			heading: 'Background Checks for Nonprofits — $29/mo',
+			heading: 'Volunteer Background Checks for Nonprofits',
 			subheading: 'Volunteer Screening',
 		},
 	},

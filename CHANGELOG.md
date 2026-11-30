@@ -31,6 +31,14 @@ claims what the product does.**
   export) instead of promising results. The setup answers on /for/nonprofits
   and /for/animal-shelters no longer give a time estimate.
 
+### Fixed
+
+- The /screening page title and its link preview no longer advertise
+  background checks at $29/mo, and the /for/animal-shelters FAQ no longer
+  says paid plans start at $29/month. Starter is $49/month and background
+  checks run on Pro at $149/month. A test now fails if any public page quotes
+  a monthly price the plans do not charge.
+
 ## [0.45.2.1] - 2026-11-12
 
 **The About page links to the founder's own site.**

@@ -91,7 +91,7 @@ const faqs = [
 	{
 		question: 'Is there a free plan?',
 		answer:
-			'Yes. The Free plan includes unlimited volunteers, custom screening questions, and basic credential tracking. Background checks and advanced features are available on paid plans starting at $29/month.',
+			'Yes. The Free plan includes unlimited volunteers, custom screening questions, shift scheduling, and credential tracking. Starter ($49/month) adds reusable shift templates. Background checks run on the Pro plan ($149/month), where you pay Checkr or Sterling only their per-check cost.',
 	},
 ];
 
