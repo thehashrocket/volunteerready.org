@@ -11,7 +11,6 @@ import {
 import type { Metadata } from 'next';
 import { CTABanner } from '@/components/cta-banner';
 import { Eyebrow } from '@/components/eyebrow';
-import { FadeInOnScroll } from '@/components/fade-in-on-scroll';
 import { FaqSection } from '@/components/faq-section';
 import { JsonLdBreadcrumb } from '@/components/json-ld-breadcrumb';
 import { PublicHero } from '@/components/public-hero';
@@ -72,12 +71,12 @@ const outcomes = [
 	{
 		icon: HandHeart,
 		heading: 'Fewer no-shows',
-		body: 'Qualified volunteers who went through a real screening process are more committed to showing up.',
+		body: 'Volunteers sign up for their own shifts, get a reminder before each one, and check in at the door, so you can see who is coming and who showed up.',
 	},
 	{
 		icon: Shield,
 		heading: 'Grant-ready reports',
-		body: 'Volunteer hours, headcount, and credential status are always current and exportable. No more compiling from sign-in sheets the week before a funder report is due.',
+		body: 'Volunteer hours, headcount, and credential status stay current as volunteers check in, and your roster exports to CSV. No more compiling from sign-in sheets the week before a funder report is due.',
 	},
 ];
 
@@ -85,7 +84,7 @@ const nonprofitFaqs = [
 	{
 		question: 'How long does setup take?',
 		answer:
-			'Most organizations are fully set up in under 15 minutes. Our founder personally walks you through the process — create your org, customize screening questions, and invite your team.',
+			'I set it up with you. On a short call we create your organization, customize your screening questions, and invite your team.',
 	},
 	{
 		question: 'Can I customize screening questions?',
@@ -298,42 +297,6 @@ export default async function ForNonprofitsPage() {
 						})}
 					</div>
 				</div>
-			</section>
-
-			{/* ── Testimonial ── */}
-			<section className="bg-muted px-4 py-20">
-				<FadeInOnScroll>
-					<div className="mx-auto grid max-w-[1040px] grid-cols-1 gap-10 md:grid-cols-[5fr_7fr] md:gap-14">
-						<div>
-							<Eyebrow tone="primary">From a coordinator</Eyebrow>
-						</div>
-						<div>
-							<blockquote className="font-display text-2xl leading-relaxed text-foreground [text-wrap:balance] sm:text-[28px]">
-								"Before VolunteerReady, our coordinator was spending 12+ hours a
-								week just on intake and scheduling. Now we can focus that time
-								on{' '}
-								<em className="italic text-primary">
-									actually training volunteers
-								</em>
-								. The smart screening alone saved us from placing three
-								unqualified candidates in sensitive roles."
-							</blockquote>
-							<div className="mt-6 flex items-center gap-3">
-								<div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
-									TP
-								</div>
-								<div>
-									<p className="text-sm font-semibold text-foreground">
-										Teresa P.
-									</p>
-									<p className="text-xs text-muted-foreground">
-										Executive Director · Bright Futures Community Center
-									</p>
-								</div>
-							</div>
-						</div>
-					</div>
-				</FadeInOnScroll>
 			</section>
 
 			{/* ── FAQ ── */}
