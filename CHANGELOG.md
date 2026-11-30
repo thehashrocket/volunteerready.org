@@ -28,8 +28,8 @@ claims what the product does.**
 
 - On /for/nonprofits, the no-shows and funder-report sections describe
   what the product does (self sign-up, shift reminders, check-in, roster
-  export) instead of promising results. The setup answer no longer gives a
-  time estimate.
+  export) instead of promising results. The setup answers on /for/nonprofits
+  and /for/animal-shelters no longer give a time estimate.
 
 ## [0.45.2.1] - 2026-11-12
 

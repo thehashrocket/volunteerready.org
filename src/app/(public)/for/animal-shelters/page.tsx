@@ -86,7 +86,7 @@ const faqs = [
 	{
 		question: 'What does setup look like for a shelter?',
 		answer:
-			'Our founder personally sets up your account in under 15 minutes. We configure your screening questions, connect your background check provider (Checkr or Sterling), and import your existing volunteer list if you have one.',
+			'Our founder sets up your account with you on a short call. We configure your screening questions, connect your background check provider (Checkr or Sterling), and import your existing volunteer list if you have one.',
 	},
 	{
 		question: 'Is there a free plan?',
