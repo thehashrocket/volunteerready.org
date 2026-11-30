@@ -15,9 +15,13 @@ email. Save that for the call.
 - **Internal strategy notes pasted into the body** as if they were copy ("...the strongest fit may
   be: Position the app as a way to...", "...the use case I'd want to explore is: Application queue,
   auto-scored screening..."). Removed.
-- **A factual overpromise:** drafts said the free plan "includes audit logging." It doesn't — Free is
-  up to 3 opportunities / 3 team members, custom screening forms, scheduling + attendance, and
-  portable credentials. Emails now only claim what Free actually does.
+- **Free-plan claims, checked against the live /pricing page (Nov 29):** Free has no volunteer,
+  opportunity or team-member caps. It includes custom screening forms, shift scheduling and
+  attendance, portable credentials, a roster CSV export, an audit log and role-based access.
+  Starter ($49/mo) adds reusable shift templates; Pro ($149/mo) adds Checkr/Sterling background
+  checks at provider cost and the analytics dashboard. (An earlier version of this note said Free
+  was capped at 3 opportunities / 3 team members and had no audit log; both are out of date.)
+  The source of truth is `PLAN_FEATURES` in `src/server/domain/billing.ts`.
 - **"Nonprofit app" pitched to government:** 13 of 34 are city/county shelters run by PDs or sheriffs.
   Those emails no longer call it a "nonprofit app" or assume a self-serve signup; they offer a free
   setup and a 15-minute conversation.
