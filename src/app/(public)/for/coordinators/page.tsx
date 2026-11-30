@@ -39,9 +39,12 @@ const inlineLink =
  * to `PLAN_FEATURES` by `page.test.ts`, so a tier change fails the
  * build instead of leaving this page out of date.
  *
- * One deliberate deviation from the approved draft: "Hours" says coordinators
- * can pull the total up, not export it. The roster CSV carries shifts attended,
- * not hours, so "export it" would promise something Free does not do.
+ * Two deliberate deviations from the approved draft, both in "Hours": it says
+ * coordinators can pull the total up, not export it (the roster CSV carries
+ * shifts attended, not hours), and it says "how many hours your volunteers have
+ * served", not "this year's total" (the impact report shows a lifetime total
+ * with no date filter). Either original wording promised something Free does
+ * not do.
  */
 const sections: { heading: string; body: ReactNode }[] = [
 	{
@@ -76,8 +79,8 @@ const sections: { heading: string; body: ReactNode }[] = [
 		body: (
 			<p>
 				Attendance becomes recorded hours on each volunteer&apos;s record. When
-				your board, a funder or a school asks for this year&apos;s total, you
-				can pull it up in VolunteerReady.
+				your board, a funder or a school asks how many hours your volunteers
+				have served, you can pull up the total in VolunteerReady.
 			</p>
 		),
 	},
