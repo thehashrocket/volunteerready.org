@@ -29,6 +29,20 @@ describe('LOCATIONS', () => {
 	});
 });
 
+describe('coordinatorBlock', () => {
+	it('is set on exactly one page for each of the four target counties', () => {
+		const flagged = LOCATIONS.filter((l) => l.coordinatorBlock);
+		expect(flagged.map((l) => l.slug).sort()).toEqual([
+			'fresno',
+			'sacramento',
+			'san-joaquin-county',
+			'stanislaus-county',
+		]);
+		const counties = flagged.map((l) => l.county);
+		expect(new Set(counties).size).toBe(counties.length);
+	});
+});
+
 describe('getLocation', () => {
 	it('returns location data for a valid slug', () => {
 		const loc = getLocation('stockton');

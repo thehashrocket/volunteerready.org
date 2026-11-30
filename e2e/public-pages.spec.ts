@@ -7,6 +7,7 @@ const PUBLIC_PAGES = [
 	'/how-it-works',
 	'/for/volunteers',
 	'/for/nonprofits',
+	'/for/coordinators',
 	'/for/employers',
 	'/for/animal-shelters',
 	'/pricing',
@@ -34,6 +35,7 @@ test.describe('Public pages smoke', () => {
 test.describe('/for index navigation', () => {
 	const AUDIENCE_LINKS = [
 		{ label: 'Nonprofits', href: '/for/nonprofits' },
+		{ label: 'Volunteer Coordinators', href: '/for/coordinators' },
 		{ label: 'Volunteers', href: '/for/volunteers' },
 		{ label: 'Employers', href: '/for/employers' },
 		{ label: 'Animal Shelters', href: '/for/animal-shelters' },
@@ -50,7 +52,7 @@ test.describe('/for index navigation', () => {
 			.filter({ has: page.getByRole('heading', { name: label, exact: true }) });
 	}
 
-	test('renders all 4 audience rows with correct hrefs', async ({ page }) => {
+	test('renders every audience row with correct hrefs', async ({ page }) => {
 		await page.goto('/for', { waitUntil: 'domcontentloaded' });
 
 		for (const { label, href } of AUDIENCE_LINKS) {
@@ -103,6 +105,39 @@ test.describe('/locations index navigation', () => {
 		const h1 = page.locator('h1').first();
 		await expect(h1).toBeVisible();
 	});
+});
+
+// Value: protects=only coordinatorBlock locations render the county pointer to
+// /for/coordinators (one pitch per county); fails_when=the page ignores or
+// inverts the flag, or the block links elsewhere; why_new=locations.test.ts
+// pins the data flags only, not that the page honours them; seam=none;
+// no_claim=copy wording beyond the heading (dev server + static data)
+test.describe('Location coordinator block', () => {
+	for (const location of LOCATIONS) {
+		const shown = Boolean(location.coordinatorBlock);
+		test(`${shown ? 'shows' : 'omits'} the coordinator block on /locations/${location.slug}`, async ({
+			page,
+		}) => {
+			await page.goto(`/locations/${location.slug}`, {
+				waitUntil: 'domcontentloaded',
+			});
+			const heading = page.getByRole('heading', {
+				name: `For volunteer coordinators in ${location.county}`,
+				exact: true,
+			});
+			if (!shown) {
+				await expect(heading).toHaveCount(0);
+				return;
+			}
+			await expect(heading).toBeVisible();
+			await expect(
+				page
+					.locator('section')
+					.filter({ has: heading })
+					.getByRole('link', { name: 'See how it works' }),
+			).toHaveAttribute('href', '/for/coordinators');
+		});
+	}
 });
 
 test.describe('Homepage editorial sections', () => {

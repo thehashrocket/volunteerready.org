@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { ComparisonTable } from '@/components/comparison-table';
+import { CoordinatorBlock } from '@/components/coordinator-block';
 import { CTABanner } from '@/components/cta-banner';
 import { FaqSection } from '@/components/faq-section';
 import { JsonLdBreadcrumb } from '@/components/json-ld-breadcrumb';
@@ -98,6 +99,11 @@ export default async function LocationPage({
 
 			{/* 4. Comparison table */}
 			<ComparisonTable items={location.comparisonItems} />
+
+			{/* 4b. Coordinator pointer (one page per county) */}
+			{location.coordinatorBlock && (
+				<CoordinatorBlock county={location.county} />
+			)}
 
 			{/* 5. Local proof (conditional) */}
 			{location.localProof && <LocalProofSection {...location.localProof} />}
