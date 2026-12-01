@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.46.0.1] - 2026-12-01
+
+**The /screening cost calculator shows the real price for background checks.**
+
+### Fixed
+
+- The calculator on /screening said VolunteerReady costs $29/mo ($348/year).
+  Background checks run on Pro, so it now shows $149/mo ($1,788/year).
+- Plan prices live in one place, so the pricing page and the calculator cannot
+  disagree. A test now also fails on any hard-coded price constant that is not
+  a real plan price.
+
 ## [0.46.0.0] - 2026-11-30
 
 **Volunteer coordinators get their own page, and the nonprofit page only

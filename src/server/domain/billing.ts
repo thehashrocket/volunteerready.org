@@ -58,6 +58,24 @@ export function getPlanLimits(tier: PlanTier): PlanLimits {
 	return PLAN_LIMITS[tier];
 }
 
+/**
+ * Monthly list price per org plan, in whole US dollars. The one place a price
+ * is written down: the pricing page cards, the /screening cost calculator and
+ * `marketing-prices.test.ts` all read it. The calculator used to carry its own
+ * `MONTHLY_PRICE = 29` constant and kept telling nonprofits background checks
+ * cost $29/mo after Pro (the only plan that runs them) became $149.
+ */
+export const PLAN_MONTHLY_PRICE_USD: Record<PlanTier, number> = {
+	FREE: 0,
+	STARTER: 49,
+	PRO: 149,
+};
+
+/** "$49" style label for a plan's monthly price. */
+export function formatMonthlyPrice(tier: PlanTier): string {
+	return `$${PLAN_MONTHLY_PRICE_USD[tier].toLocaleString('en-US')}`;
+}
+
 // ---------------------------------------------------------------------------
 // Plan tier ordering — used by assertPlanAtLeast and billingService
 // ---------------------------------------------------------------------------

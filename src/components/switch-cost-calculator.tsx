@@ -3,9 +3,12 @@
 import { useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Slider } from '@/components/ui/slider';
+import { PLAN_MONTHLY_PRICE_USD } from '@/server/domain/billing';
 
 const AVG_HOURLY_RATE = 25;
-const MONTHLY_PRICE = 29;
+// This calculator sits on /screening, which sells background checks, and only
+// Pro runs them. Read the price from the domain so it can never drift again.
+const MONTHLY_PRICE = PLAN_MONTHLY_PRICE_USD.PRO;
 
 export function SwitchCostCalculator() {
 	const [volunteers, setVolunteers] = useState(50);
@@ -82,7 +85,7 @@ export function SwitchCostCalculator() {
 
 					<div className="mt-4 border-t border-border/50 pt-4">
 						<p className="text-sm font-semibold text-primary">
-							VolunteerReady: ${MONTHLY_PRICE}/mo (${annualPlatform}/year)
+							{`VolunteerReady Pro: $${MONTHLY_PRICE}/mo ($${annualPlatform.toLocaleString()}/year)`}
 						</p>
 						{savings > 0 && (
 							<p className="mt-1 text-sm text-muted-foreground">

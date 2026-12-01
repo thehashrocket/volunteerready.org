@@ -17,6 +17,7 @@ import {
 import { cn } from '@/lib/utils';
 import type { PlanTier } from '@/prisma/generated/client';
 import {
+	formatMonthlyPrice,
 	getPlanFeatures,
 	isFeatureIncluded,
 	PLAN_FEATURES,
@@ -46,19 +47,19 @@ type TierMeta = {
 export const TIER_META: Record<PlanTier, TierMeta> = {
 	FREE: {
 		label: 'Free',
-		price: '$0',
+		price: formatMonthlyPrice('FREE'),
 		unit: '/month',
 		description: 'Everything you need to run volunteers day to day.',
 	},
 	STARTER: {
 		label: 'Starter',
-		price: '$49',
+		price: formatMonthlyPrice('STARTER'),
 		unit: '/month',
 		description: 'Adds reusable shift templates for recurring programs.',
 	},
 	PRO: {
 		label: 'Pro',
-		price: '$149',
+		price: formatMonthlyPrice('PRO'),
 		unit: '/month',
 		description: 'Background checks and the advanced analytics dashboard.',
 	},
