@@ -16,7 +16,6 @@ export function SwitchCostCalculator() {
 
 	const annualCost = hoursPerWeek * 52 * AVG_HOURLY_RATE;
 	const annualPlatform = MONTHLY_PRICE * 12;
-	const savings = annualCost - annualPlatform;
 
 	return (
 		<Card className="border-border/70 bg-muted">
@@ -87,15 +86,14 @@ export function SwitchCostCalculator() {
 						<p className="text-sm font-semibold text-primary">
 							{`VolunteerReady Pro: $${MONTHLY_PRICE}/mo ($${annualPlatform.toLocaleString()}/year)`}
 						</p>
-						{savings > 0 && (
-							<p className="mt-1 text-sm text-muted-foreground">
-								That's{' '}
-								<span className="font-semibold text-success">
-									${savings.toLocaleString()} back
-								</span>{' '}
-								in your budget every year.
-							</p>
-						)}
+						{/* No savings figure on purpose: subtracting the price from the
+						    estimate assumed VolunteerReady removes every hour of manual
+						    tracking, and nothing backs that up yet. */}
+						<p className="mt-1 text-sm text-muted-foreground">
+							How much of that tracking time it takes off your plate depends on
+							how your program runs. We&apos;ll walk through it with you on a
+							call.
+						</p>
 					</div>
 				</div>
 			</CardContent>

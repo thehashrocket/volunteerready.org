@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.46.0.2] - 2026-12-01
+
+**The /screening calculator no longer promises a savings figure.**
+
+### Changed
+
+- The calculator still estimates what manual tracking costs and shows the Pro
+  price, but no longer says the difference comes "back in your budget every
+  year". That assumed VolunteerReady removes every hour of manual tracking,
+  which we cannot show yet. It now says the time saved depends on the program.
+
 ## [0.46.0.1] - 2026-12-01
 
 **The /screening cost calculator shows the real price for background checks.**
