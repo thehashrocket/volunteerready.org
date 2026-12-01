@@ -23,11 +23,11 @@ import { MARKETING_SCREENSHOTS } from '@/lib/marketing-screenshots';
 import { CREDENTIAL_EXPIRY_WARNING_DAYS } from '@/server/domain/credential-expiry';
 
 export const metadata: Metadata = {
-	title: 'Background Checks for Nonprofits — $29/mo | VolunteerReady',
+	title: 'Background Checks for Nonprofits | VolunteerReady',
 	description:
 		'Automated volunteer background checks with Checkr & Sterling integration, FCRA compliance, and credential tracking. Set up free by our founder.',
 	openGraph: {
-		title: 'Background Checks for Nonprofits — $29/mo | VolunteerReady',
+		title: 'Background Checks for Nonprofits | VolunteerReady',
 		description:
 			'Automated volunteer background checks with Checkr & Sterling integration, FCRA compliance, and credential tracking.',
 		images: ['/api/og/page/screening'],

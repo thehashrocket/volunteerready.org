@@ -19,6 +19,14 @@ export type LocationData = {
 		localContext: string;
 	};
 	og: { heading: string; subheading: string };
+	/**
+	 * Show the "For volunteer coordinators in {county}" block linking to
+	 * `/for/coordinators`. At most one page per county carries it: the county
+	 * page where one exists (San Joaquin, Stanislaus), otherwise the only page
+	 * in that county (Sacramento, Fresno). Stockton and Modesto do not, so the
+	 * same county isn't pitched twice.
+	 */
+	coordinatorBlock?: boolean;
 };
 
 export const LOCATIONS: LocationData[] = [
@@ -180,6 +188,7 @@ export const LOCATIONS: LocationData[] = [
 	},
 	{
 		slug: 'san-joaquin-county',
+		coordinatorBlock: true,
 		name: 'San Joaquin County, CA',
 		county: 'San Joaquin County',
 		region: 'Central Valley',
@@ -262,6 +271,7 @@ export const LOCATIONS: LocationData[] = [
 	},
 	{
 		slug: 'stanislaus-county',
+		coordinatorBlock: true,
 		name: 'Stanislaus County, CA',
 		county: 'Stanislaus County',
 		region: 'Central Valley',
@@ -337,6 +347,7 @@ export const LOCATIONS: LocationData[] = [
 	},
 	{
 		slug: 'sacramento',
+		coordinatorBlock: true,
 		name: 'Sacramento, CA',
 		county: 'Sacramento County',
 		region: 'Sacramento Valley',
@@ -420,6 +431,7 @@ export const LOCATIONS: LocationData[] = [
 	},
 	{
 		slug: 'fresno',
+		coordinatorBlock: true,
 		name: 'Fresno, CA',
 		county: 'Fresno County',
 		region: 'Central Valley',

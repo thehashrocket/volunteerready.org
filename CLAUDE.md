@@ -213,7 +213,7 @@ docs/
 - Email-based status lookup lives under `src/app/apply/status`.
 - QR check-in: token lib at `src/server/lib/checkin-token.ts`, scanner at `src/app/(app)/app/scan/`, QR display at `src/components/app/qr-checkin-code.tsx`
 - Geo check-in: `src/components/app/geo-checkin.tsx` + `src/server/lib/geo.ts`
-- Geo landing pages: data at `src/lib/locations.ts`, pages at `src/app/(public)/locations/`, components `location-hero.tsx`, `comparison-table.tsx`, `local-proof-section.tsx`, `lead-capture-form.tsx`. `LocationHero`'s screenshot is an LCP image: source it from `MARKETING_SCREENSHOTS`/`CAPTURE_FRAME`, never wrap it in `FadeInOnScroll`, keep an explicit `sizes`
+- Geo landing pages: data at `src/lib/locations.ts`, pages at `src/app/(public)/locations/`, components `location-hero.tsx`, `comparison-table.tsx`, `local-proof-section.tsx`, `lead-capture-form.tsx`, `coordinator-block.tsx` (one county page each, via `coordinatorBlock`). `LocationHero`'s screenshot is an LCP image: source it from `MARKETING_SCREENSHOTS`/`CAPTURE_FRAME`, never wrap it in `FadeInOnScroll`, keep an explicit `sizes`
 - Lead capture: domain at `src/server/domain/lead-capture.ts`, service at `src/server/services/leadCaptureService.ts`, repo at `src/server/repositories/leadCaptureRepo.ts`, tRPC router at `src/server/trpc/routers/leads.ts`
 - Lead capture admin: `src/app/(app)/app/admin/leads/page.tsx` (platform admin lead triage with location filtering)
 - Analytics events: `src/lib/analytics.ts` (consent-aware `trackEvent()` utility, checks `cookie-consent` localStorage)

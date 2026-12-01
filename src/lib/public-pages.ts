@@ -86,6 +86,16 @@ export const PUBLIC_PAGES: PublicPage[] = [
 		},
 	},
 	{
+		slug: 'for-coordinators',
+		href: '/for/coordinators',
+		label: 'For Volunteer Coordinators',
+		sitemap: { changeFrequency: 'monthly', priority: 0.8 },
+		og: {
+			heading: 'Screening, Schedules & Hours in One Place',
+			subheading: 'For Volunteer Coordinators',
+		},
+	},
+	{
 		slug: 'for-employers',
 		href: '/for/employers',
 		label: 'For Employers',
@@ -134,7 +144,7 @@ export const PUBLIC_PAGES: PublicPage[] = [
 		label: 'Screening',
 		sitemap: { changeFrequency: 'monthly', priority: 0.7 },
 		og: {
-			heading: 'Background Checks for Nonprofits — $29/mo',
+			heading: 'Volunteer Background Checks for Nonprofits',
 			subheading: 'Volunteer Screening',
 		},
 	},

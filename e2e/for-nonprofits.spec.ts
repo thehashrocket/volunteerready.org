@@ -29,6 +29,13 @@ test.describe('/for/nonprofits V2 editorial', () => {
 		await expect(page.getByText('Audit-ready by default')).toBeVisible();
 	});
 
+	// VolunteerReady has no customers yet, so no quote on this page can be
+	// real. A testimonial comes back only with a named, consenting customer.
+	test('carries no placeholder testimonial', async ({ page }) => {
+		await expect(page.locator('blockquote')).toHaveCount(0);
+		await expect(page.getByText('From a coordinator')).toHaveCount(0);
+	});
+
 	test('bottom CTA links to /pricing', async ({ page }) => {
 		const pricingLink = page.getByRole('link', { name: /See pricing/i }).last();
 		await expect(pricingLink).toBeVisible();

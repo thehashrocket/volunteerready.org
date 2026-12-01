@@ -43,7 +43,7 @@ type TierMeta = {
 	description: string;
 };
 
-const TIER_META: Record<PlanTier, TierMeta> = {
+export const TIER_META: Record<PlanTier, TierMeta> = {
 	FREE: {
 		label: 'Free',
 		price: '$0',

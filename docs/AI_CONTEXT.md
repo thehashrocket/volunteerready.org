@@ -90,6 +90,7 @@ src/
 │   │   ├── for/                  # Audience index (link rows) + sub-pages:
 │   │   │   ├── volunteers/       #   Volunteer marketing page
 │   │   │   ├── nonprofits/       #   Nonprofit marketing page
+│   │   │   ├── coordinators/     #   Volunteer coordinator marketing page (plan claims pinned to PLAN_FEATURES by page.test.ts)
 │   │   │   ├── employers/        #   Corporate CSR marketing page
 │   │   │   └── animal-shelters/  #   Shelter vertical marketing page
 │   │   ├── how-it-works/         # Product walkthrough

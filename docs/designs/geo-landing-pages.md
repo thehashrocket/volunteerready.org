@@ -105,6 +105,7 @@ type LocationData = {
     localContext: string;          // Prose paragraph about the area
   };
   og: { heading: string; subheading: string }; // OG image config
+  coordinatorBlock?: boolean;      // OPTIONAL — show the /for/coordinators pointer; at most one page per county (v0.46.0.0)
 };
 ```
 - `src/app/(public)/locations/[slug]/page.tsx` -- dynamic route with `generateStaticParams`. Unknown slugs return 404 (default App Router behavior for static params).
@@ -128,6 +129,7 @@ type LocationData = {
 2. Pain acknowledgment: `bg-muted` section, `max-w-2xl`. Fraunces 24px heading "Sound familiar?". Bullet list with `text-warning` checkmarks showing location-specific pain points. Conversational Geist body text.
 3. Lead capture form: cream background with white Card (12px radius). Fraunces 32px heading "Ready to simplify your volunteer program?". Full form: org name, email, volunteer count, current process, pain points. Forest green submit button. Privacy notice. (See interaction states spec below.)
 4. Comparison table: `bg-muted` section, `max-w-3xl mx-auto`. Fraunces 32px heading "What changes". Two-column layout using a real `<table>` (not cards): left column header "Without VolunteerReady" in `text-muted-foreground`, right column header "With VolunteerReady" in `text-primary`. Each row: left cell has X icon (`text-destructive`, 16px) + manual process pain point; right cell has check icon (`text-success`, 16px) + automated solution. 4-6 rows per location, drawn from `comparisonItems` in location data. Table cells use Geist 14px. Subtle `border-border/40` row dividers. No colored backgrounds on cells, no icon circles, no card wrappers.
+   - *Added v0.46.0.0, after the comparison table:* `CoordinatorBlock` (`src/components/coordinator-block.tsx`), a short "For volunteer coordinators in {county}" section linking to `/for/coordinators`, rendered only when the location sets `coordinatorBlock`. Set on San Joaquin County, Stanislaus County, Sacramento and Fresno; Stockton and Modesto omit it so their counties are not pitched twice.
 5. Local proof: cream background. Large Fraunces number (48px, `text-primary`) for nonprofit count + Geist subtext. Named local orgs in prose (not a bulleted list). PlatformStatsBar below. Section is conditionally rendered only when `localProof` data exists in location config.
 6. FAQ: accordion style (reuse FaqSection), first item open. Location-specific questions.
 7. CTA banner: full-width `bg-primary` background. White Fraunces heading + white button with green text. Chains to booking link. After form submission success, this CTA becomes the primary next step.

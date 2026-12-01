@@ -2,6 +2,43 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.46.0.0] - 2026-11-30
+
+**Volunteer coordinators get their own page, and the nonprofit page only
+claims what the product does.**
+
+### Added
+
+- A new page at /for/coordinators speaks to the person who runs a volunteer
+  program day to day. It covers screening, shift scheduling, QR check-in,
+  volunteer hours and credentials that carry over, then lists what each plan
+  costs. It links to sign-up and to a 20-minute demo.
+- The San Joaquin County, Stanislaus County, Sacramento and Fresno landing
+  pages show a short block for volunteer coordinators that links to the new
+  page.
+- The /for page lists volunteer coordinators alongside the other audiences.
+
+### Removed
+
+- The /for/nonprofits page no longer shows a quote from an executive
+  director. VolunteerReady has no customers yet, so the quote was a
+  placeholder.
+
+### Changed
+
+- On /for/nonprofits, the no-shows and funder-report sections describe
+  what the product does (self sign-up, shift reminders, check-in, roster
+  export) instead of promising results. The setup answers on /for/nonprofits
+  and /for/animal-shelters no longer give a time estimate.
+
+### Fixed
+
+- The /screening page title and its link preview no longer advertise
+  background checks at $29/mo, and the /for/animal-shelters FAQ no longer
+  says paid plans start at $29/month. Starter is $49/month and background
+  checks run on Pro at $149/month. A test now fails if any public page quotes
+  a monthly price the plans do not charge.
+
 ## [0.45.2.1] - 2026-11-12
 
 **The About page links to the founder's own site.**

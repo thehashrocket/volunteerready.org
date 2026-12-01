@@ -86,12 +86,12 @@ const faqs = [
 	{
 		question: 'What does setup look like for a shelter?',
 		answer:
-			'Our founder personally sets up your account in under 15 minutes. We configure your screening questions, connect your background check provider (Checkr or Sterling), and import your existing volunteer list if you have one.',
+			'Our founder sets up your account with you on a short call. We configure your screening questions, connect your background check provider (Checkr or Sterling), and import your existing volunteer list if you have one.',
 	},
 	{
 		question: 'Is there a free plan?',
 		answer:
-			'Yes. The Free plan includes unlimited volunteers, custom screening questions, and basic credential tracking. Background checks and advanced features are available on paid plans starting at $29/month.',
+			'Yes. The Free plan includes unlimited volunteers, custom screening questions, shift scheduling, and credential tracking. Starter ($49/month) adds reusable shift templates. Background checks run on the Pro plan ($149/month), where you pay Checkr or Sterling only their per-check cost.',
 	},
 ];
 

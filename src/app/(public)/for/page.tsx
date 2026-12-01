@@ -7,7 +7,7 @@ import { BASE_URL } from '@/lib/constants';
 export const metadata: Metadata = {
 	title: 'Who VolunteerReady Is For | VolunteerReady',
 	description:
-		'VolunteerReady serves nonprofits, volunteers, employers, and specialized verticals like animal shelters. Find the right page for your organization.',
+		'VolunteerReady serves nonprofits, volunteer coordinators, volunteers, employers, and specialized verticals like animal shelters. Find the right page for your organization.',
 	openGraph: {
 		title: 'Who VolunteerReady Is For',
 		description:
@@ -25,6 +25,12 @@ const audiences = [
 		description:
 			'Screen applicants, run background checks, track credentials, and document volunteer hours for funder reporting.',
 		href: '/for/nonprofits',
+	},
+	{
+		heading: 'Volunteer Coordinators',
+		description:
+			'Screening, shift scheduling, QR check-in and volunteer hours in one place, ready when your board or a funder asks.',
+		href: '/for/coordinators',
 	},
 	{
 		heading: 'Volunteers',
