@@ -11,7 +11,9 @@ const AVG_HOURLY_RATE = 25;
 const MONTHLY_PRICE = PLAN_MONTHLY_PRICE_USD.PRO;
 
 export function SwitchCostCalculator() {
-	const [volunteers, setVolunteers] = useState(50);
+	// Hours are the only input: the estimate is hours × 52 × hourly rate. An
+	// "Active volunteers" slider used to sit here and changed nothing, which
+	// reads as a broken calculator to anyone who drags it.
 	const [hoursPerWeek, setHoursPerWeek] = useState(8);
 
 	const annualCost = hoursPerWeek * 52 * AVG_HOURLY_RATE;
@@ -20,29 +22,6 @@ export function SwitchCostCalculator() {
 	return (
 		<Card className="border-border/70 bg-muted">
 			<CardContent className="space-y-8 px-6 py-8 sm:px-8">
-				<div>
-					<div className="mb-3 flex items-baseline justify-between">
-						<span className="text-sm font-semibold text-foreground">
-							Active volunteers
-						</span>
-						<span className="font-display text-lg font-bold text-primary">
-							{volunteers}
-						</span>
-					</div>
-					<Slider
-						value={[volunteers]}
-						onValueChange={([v]) => setVolunteers(v)}
-						min={10}
-						max={500}
-						step={10}
-						className="py-1"
-					/>
-					<div className="mt-1 flex justify-between text-xs text-muted-foreground">
-						<span>10</span>
-						<span>500</span>
-					</div>
-				</div>
-
 				<div>
 					<div className="mb-3 flex items-baseline justify-between">
 						<span className="text-sm font-semibold text-foreground">
