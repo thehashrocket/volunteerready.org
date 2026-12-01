@@ -235,8 +235,8 @@ export default function ScreeningPage() {
 					What's it really costing you?
 				</h2>
 				<p className="mb-8 text-muted-foreground">
-					Drag the sliders to see how much your organization spends on manual
-					volunteer management.
+					Drag the slider to estimate what manual volunteer tracking costs your
+					organization in staff time.
 				</p>
 				<SwitchCostCalculator />
 			</section>
