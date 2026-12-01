@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.46.0.3] - 2026-12-01
+
+**The /screening calculator only asks for what it uses.**
+
+### Removed
+
+- The "Active volunteers" slider on the /screening calculator. It never fed
+  the estimate, so dragging it changed nothing and looked broken. The
+  calculator now asks only for hours a week spent on manual tracking.
+
 ## [0.46.0.2] - 2026-12-01
 
 **The /screening calculator no longer promises a savings figure.**
