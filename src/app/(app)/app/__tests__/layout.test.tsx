@@ -205,6 +205,28 @@ describe('AppLayout company resolution under impersonation', () => {
 			'hasCompany:true companyId:admin-company',
 		);
 	});
+
+	// Value: protects=a failed impersonation lookup puts no session-derived company (the real admin's) in the nav;
+	// fails_when=the layout falls back to session.companyId when resolutionFailed;
+	// why_new=the test above covers the session company only for a successful non-impersonating lookup;
+	// seam=none; no_claim=AppShell rendering and company page access (AppShell stubbed; unit only)
+	it('SECURITY: does not put the admin session company in the nav when impersonation resolution failed (#157)', async () => {
+		mockGetServerSession.mockResolvedValueOnce({
+			user: { id: ADMIN_ID },
+			companyId: 'admin-company',
+		});
+		mockGetImpersonationContext.mockResolvedValueOnce({
+			...notImpersonating(),
+			resolutionFailed: true,
+		});
+
+		render(await AppLayout({ children: <div /> }));
+
+		expect(mockListCompaniesForUser).not.toHaveBeenCalled();
+		expect(screen.getByTestId('app-shell')).toHaveTextContent(
+			'hasCompany:false companyId:null',
+		);
+	});
 });
 
 describe('AppLayout no-org redirect target', () => {
@@ -304,6 +326,41 @@ describe('AppLayout staff_created_volunteers gate', () => {
 			'target-org',
 			'staff_created_volunteers',
 		);
+	});
+
+	it('SECURITY: does not evaluate the flag against the admin org when impersonation resolution failed (#157)', async () => {
+		// On failure resolveEffectiveUserId reports isImpersonating:false, so a
+		// naive ternary falls back to the REAL admin and their session org.
+		mockGetImpersonationContext.mockResolvedValue({
+			isImpersonating: false,
+			effectiveUserId: null,
+			expiresAt: null,
+			resolutionFailed: true,
+		});
+		mockIsFeatureEnabled.mockResolvedValue(true);
+
+		render(await AppLayout({ children: null }));
+
+		expect(mockListMembershipOrgIds).not.toHaveBeenCalled();
+		expect(mockIsFeatureEnabled).not.toHaveBeenCalled();
+		expect(screen.getByTestId('app-shell')).toHaveTextContent(
+			'hasVolunteerRoster:false',
+		);
+	});
+
+	it('does not send an admin to onboarding when impersonation resolution failed', async () => {
+		// hasOrg is false only because the context withheld every org.
+		mockHeadersGet.mockReturnValue('/app/opportunities');
+		mockGetImpersonationContext.mockResolvedValue({
+			isImpersonating: false,
+			effectiveUserId: null,
+			expiresAt: null,
+			resolutionFailed: true,
+		});
+
+		render(await AppLayout({ children: null }));
+
+		expect(mockRedirect).not.toHaveBeenCalled();
 	});
 
 	it('does not query the flag at all when the user has no org', async () => {

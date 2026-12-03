@@ -1,15 +1,11 @@
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { getServerSession } from 'next-auth';
 import { AppShell } from '@/components/app/app-shell';
 import { FeedbackWidget } from '@/components/app/feedback-widget';
 import { ImpersonationBanner } from '@/components/app/impersonation-banner';
 import { AuthFeedback } from '@/components/auth-feedback';
-import { authOptions } from '@/server/auth';
-import { resolveActiveOrgId } from '@/server/domain/active-org';
-import { getImpersonationContext } from '@/server/lib/impersonation-context';
+import { getActiveOrgContext } from '@/server/lib/active-org-context';
 import { listCompaniesForUser } from '@/server/repositories/companyRepo';
-import { listMembershipOrgIds } from '@/server/repositories/membershipRepo';
 import { isRosterEnabledForOrg } from '@/server/services/featureFlagService';
 
 // Routes that are exempt from the no-org redirect guard.
@@ -40,21 +36,18 @@ export default async function AppLayout({
 		pathname.startsWith(prefix),
 	);
 
-	const session = await getServerSession(authOptions);
-	const impersonation = await getImpersonationContext();
-
-	// When impersonating, derive hasOrg/hasCompany from the TARGET user so
-	// navigation mirrors their view.
-	const effectiveUserId = impersonation.isImpersonating
-		? impersonation.effectiveUserId
-		: (session?.user?.id ?? null);
-
-	// Was a bare count(). It now returns the ids too, because the feature-flag
-	// gate below needs an actual orgId and this layout never had one — same
-	// number of queries, strictly more information.
-	const membershipOrgIds = effectiveUserId
-		? await listMembershipOrgIds(effectiveUserId)
-		: [];
+	// When impersonating, the effective user is the TARGET, so navigation
+	// mirrors their view. Shared with the roster route guard so the nav and the
+	// guard resolve the same org. On a failed impersonation lookup it returns no
+	// user, memberships or org (fails closed) — see getActiveOrgContext.
+	const {
+		session,
+		impersonation,
+		effectiveUserId,
+		membershipOrgIds,
+		activeOrgId,
+		resolutionFailed,
+	} = await getActiveOrgContext();
 	const hasOrg = membershipOrgIds.length > 0;
 
 	// hasCompany: when impersonating, query the target's memberships.
@@ -69,7 +62,10 @@ export default async function AppLayout({
 		// session token for an impersonated target to persist a "current
 		// company" choice into.
 		companyId = memberships.length === 1 ? memberships[0].company.id : null;
-	} else {
+	} else if (!resolutionFailed) {
+		// Not on a failed impersonation lookup: the session is the real admin's,
+		// so its company would put the admin's own tenant in the nav mid-
+		// impersonation. Leave hasCompany false and companyId null (#157).
 		const sessionExt = session as
 			| (typeof session & { companyId?: string | null })
 			| null;
@@ -81,7 +77,12 @@ export default async function AppLayout({
 	// A user who already has a company (but no org) is sent to their company
 	// page instead of onboarding — they've already onboarded, just not as a
 	// nonprofit org, so /app/welcome would feel like starting over.
-	if (!isExempt && pathname !== '/app' && !hasOrg) {
+	//
+	// Not on a failed impersonation lookup: hasOrg is false there because the
+	// context withheld every org, not because the user has none, and sending an
+	// admin to onboarding for a transient error would be wrong. The shell still
+	// renders with the minimal (no-org) nav, and each page enforces its own access.
+	if (!isExempt && pathname !== '/app' && !hasOrg && !resolutionFailed) {
 		redirect(hasCompany ? '/app/company' : '/app/welcome');
 	}
 
@@ -89,13 +90,8 @@ export default async function AppLayout({
 	// then disappears. Following the hasOrg/hasCompany idiom rather than adding a
 	// client query. Note this only hides NAV — the route itself is closed
 	// independently in volunteers/layout.tsx, because hiding a link is cosmetic.
-	// `orgId` is declared on Session in src/types/next-auth.d.ts — no cast needed.
-	const sessionOrgId = session?.orgId ?? null;
-	const activeOrgId = resolveActiveOrgId({
-		membershipOrgIds,
-		sessionOrgId,
-		isImpersonating: impersonation.isImpersonating,
-	});
+	// activeOrgId is null on a failed impersonation lookup, so this is false
+	// rather than the real admin's own org's flag (#157).
 	const hasVolunteerRoster = activeOrgId
 		? await isRosterEnabledForOrg(activeOrgId)
 		: false;

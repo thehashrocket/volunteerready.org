@@ -4130,8 +4130,11 @@ Five specialists ran against the staff-created-volunteers foundation PR (v0.32.0
 Five CRITICALs were found and **all fixed in that PR**; the items below are the
 deferred INFORMATIONAL findings, kept because each touches files outside that PR.
 
-### [P2] Nav layout resolves the feature flag against the wrong org on impersonation failure
+### [P2] ~~Nav layout resolves the feature flag against the wrong org on impersonation failure~~ ✅ FIXED (2026-12-02, v0.46.3.0)
 **Priority:** P2
+
+**Completed:** v0.46.3.0 (2026-12-02). `getActiveOrgContext()` (`src/server/lib/active-org-context.ts`) checks `resolutionFailed` first and returns no user, memberships or org; the nav layout therefore resolves `hasVolunteerRoster: false`, shows no session company, and skips the no-org redirect. GitHub #157.
+
 **Tracked as:** [#157](https://github.com/thehashrocket/volunteerready.org/issues/157)
 `app/(app)/app/volunteers/layout.tsx` was fixed in v0.32.0.0 to check
 `impersonation.resolutionFailed` before deriving the effective user. Its sibling
@@ -4180,8 +4183,11 @@ membership still exists. That divergence is deliberate and documented — it gat
 an access decision — but three copies of one rule will drift. Have `init.ts` and
 `auth.ts` call `resolveActiveOrgId()`.
 
-### [P2] The two SSR layouts duplicate the whole active-org block
+### [P2] ~~The two SSR layouts duplicate the whole active-org block~~ ✅ FIXED (2026-12-02, v0.46.3.0)
 **Priority:** P2
+
+**Completed:** v0.46.3.0 (2026-12-02). Both the nav layout and `resolveVolunteerRosterFlag()` (route guard + shifts picker) now call `getActiveOrgContext()`. GitHub #157.
+
 `app/(app)/app/layout.tsx` and `app/(app)/app/volunteers/layout.tsx` repeat the
 same ~10 lines (resolve effective user → load membership ids → resolve active
 org). One drives nav visibility and the other the route guard, so drift produces
@@ -6115,10 +6121,22 @@ heading; About/Security hero CTAs; stats-bar Fraunces numbers). Deferred:
 - **[P3] Two hero systems** — PublicHero vs LocationHero (different grids,
   breakpoints, alignment) plus hand-rolled centered heroes on
   stories/locations/opportunities index pages.
-- **[P3] Dark-mode coverage on public pages** — theme toggle is exposed
-  publicly but public pages have no `dark:` classes; tokens carry most
-  surfaces (verified), but hardcoded whites are a per-page risk. Either
-  sweep or hide the toggle on public routes.
+- ~~**[P3] Dark-mode coverage on public pages**~~ ✅ **Completed v0.46.1.0 (2026-12-02)** —
+  swept every hardcoded white on public pages to tokens: `CTABanner` actions
+  now use `CTA_PRIMARY_ACTION`/`CTA_SECONDARY_ACTION` from
+  `src/components/cta-banner.tsx`, and
+  `src/app/(public)/public-theme-tokens.guard.test.ts` fails on any new
+  `bg-|text-|border-white` under `src/app/(public)` or `src/app/apply`
+  (issue #131). `CTA_SECONDARY_ACTION` also repeats its classes under
+  `dark:` so the outline variant's `dark:bg-input/30` no longer paints a
+  grey filled pill on the dark-mode band. `/login`'s fixed dark brand panel
+  is deliberately out of scope.
+- **[P3] Dark-mode CTA band contrast** — in dark mode `--primary` is
+  `#3D8B5F` while `--primary-foreground` stays near-white, so banner copy and
+  the primary pill's `text-primary` label sit around 4:1, under WCAG AA for
+  normal-size text. Predates #131 (the old `bg-white`/`text-white` rendered
+  the same). Needs a palette decision: a darker dark-mode band or a
+  dedicated on-band ink token (`src/app/globals.css:138-139`).
 - ~~**[P3] Pill-radius policy**~~ ✅ **Completed (2026-12-02)** — DESIGN.md's
   radius scale now names pill CTAs on public marketing pages as an intentional
   exception (app and form buttons stay `md`), with a Decisions Log row

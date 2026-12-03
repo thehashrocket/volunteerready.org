@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { ComparisonTable } from '@/components/comparison-table';
-import { CTABanner } from '@/components/cta-banner';
+import { CTA_SECONDARY_ACTION, CTABanner } from '@/components/cta-banner';
 import { FadeInOnScroll } from '@/components/fade-in-on-scroll';
 import { FaqSection } from '@/components/faq-section';
 import { JsonLdBreadcrumb } from '@/components/json-ld-breadcrumb';
@@ -307,7 +307,7 @@ export default function AnimalSheltersPage() {
 						<Button
 							size="lg"
 							variant="outline"
-							className="rounded-full border-white/30 bg-transparent px-8 text-white hover:bg-white/10"
+							className={CTA_SECONDARY_ACTION}
 							asChild
 						>
 							<a
