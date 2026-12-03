@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.46.3.1] - 2026-12-03
+
+**The design guide now matches the rounded call-to-action buttons on the public site.**
+
+### Changed
+
+- The design guide now says the pill-shaped call-to-action buttons on the
+  homepage, pricing and other public pages are deliberate, along with the
+  matching buttons on the public sign-up forms and the referral page. Buttons
+  inside the app and on the volunteer application form keep their standard
+  rounded corners.
+  Nothing on the site looks different; the guide now matches it.
+
 ## [0.46.3.0] - 2026-12-02
 
 **The Volunteers link in the staff menu and the Volunteers page now always agree on which organization you're working in.**
