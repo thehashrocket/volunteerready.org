@@ -6115,7 +6115,7 @@ heading; About/Security hero CTAs; stats-bar Fraunces numbers). Deferred:
 - **[P3] Two hero systems** — PublicHero vs LocationHero (different grids,
   breakpoints, alignment) plus hand-rolled centered heroes on
   stories/locations/opportunities index pages.
-- ~~**[P3] Dark-mode coverage on public pages**~~ ✅ **Completed (2026-12-02)** —
+- ~~**[P3] Dark-mode coverage on public pages**~~ ✅ **Completed v0.46.1.0 (2026-12-02)** —
   swept every hardcoded white on public pages to tokens: `CTABanner` actions
   now use `CTA_PRIMARY_ACTION`/`CTA_SECONDARY_ACTION` from
   `src/components/cta-banner.tsx`, and
