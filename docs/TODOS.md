@@ -4130,8 +4130,11 @@ Five specialists ran against the staff-created-volunteers foundation PR (v0.32.0
 Five CRITICALs were found and **all fixed in that PR**; the items below are the
 deferred INFORMATIONAL findings, kept because each touches files outside that PR.
 
-### [P2] Nav layout resolves the feature flag against the wrong org on impersonation failure
+### [P2] ~~Nav layout resolves the feature flag against the wrong org on impersonation failure~~ ✅ FIXED (2026-12-02)
 **Priority:** P2
+
+**Completed:** 2026-12-02. `getActiveOrgContext()` (`src/server/lib/active-org-context.ts`) checks `resolutionFailed` first and returns no user, memberships or org; the nav layout therefore resolves `hasVolunteerRoster: false` and skips the no-org redirect. GitHub #157.
+
 **Tracked as:** [#157](https://github.com/thehashrocket/volunteerready.org/issues/157)
 `app/(app)/app/volunteers/layout.tsx` was fixed in v0.32.0.0 to check
 `impersonation.resolutionFailed` before deriving the effective user. Its sibling
@@ -4180,8 +4183,11 @@ membership still exists. That divergence is deliberate and documented — it gat
 an access decision — but three copies of one rule will drift. Have `init.ts` and
 `auth.ts` call `resolveActiveOrgId()`.
 
-### [P2] The two SSR layouts duplicate the whole active-org block
+### [P2] ~~The two SSR layouts duplicate the whole active-org block~~ ✅ FIXED (2026-12-02)
 **Priority:** P2
+
+**Completed:** 2026-12-02. Both the nav layout and `resolveVolunteerRosterFlag()` (route guard + shifts picker) now call `getActiveOrgContext()`. GitHub #157.
+
 `app/(app)/app/layout.tsx` and `app/(app)/app/volunteers/layout.tsx` repeat the
 same ~10 lines (resolve effective user → load membership ids → resolve active
 org). One drives nav visibility and the other the route guard, so drift produces

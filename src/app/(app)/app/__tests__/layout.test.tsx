@@ -306,6 +306,41 @@ describe('AppLayout staff_created_volunteers gate', () => {
 		);
 	});
 
+	it('SECURITY: does not evaluate the flag against the admin org when impersonation resolution failed (#157)', async () => {
+		// On failure resolveEffectiveUserId reports isImpersonating:false, so a
+		// naive ternary falls back to the REAL admin and their session org.
+		mockGetImpersonationContext.mockResolvedValue({
+			isImpersonating: false,
+			effectiveUserId: null,
+			expiresAt: null,
+			resolutionFailed: true,
+		});
+		mockIsFeatureEnabled.mockResolvedValue(true);
+
+		render(await AppLayout({ children: null }));
+
+		expect(mockListMembershipOrgIds).not.toHaveBeenCalled();
+		expect(mockIsFeatureEnabled).not.toHaveBeenCalled();
+		expect(screen.getByTestId('app-shell')).toHaveTextContent(
+			'hasVolunteerRoster:false',
+		);
+	});
+
+	it('does not send an admin to onboarding when impersonation resolution failed', async () => {
+		// hasOrg is false only because the context withheld every org.
+		mockHeadersGet.mockReturnValue('/app/opportunities');
+		mockGetImpersonationContext.mockResolvedValue({
+			isImpersonating: false,
+			effectiveUserId: null,
+			expiresAt: null,
+			resolutionFailed: true,
+		});
+
+		render(await AppLayout({ children: null }));
+
+		expect(mockRedirect).not.toHaveBeenCalled();
+	});
+
 	it('does not query the flag at all when the user has no org', async () => {
 		mockHeadersGet.mockReturnValue('/app/profile'); // exempt, so no redirect
 		mockListMembershipOrgIds.mockResolvedValue([]);
