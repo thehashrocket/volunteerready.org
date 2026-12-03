@@ -138,7 +138,7 @@ src/
 │   ├── public-header/            # Marketing header: shell.tsx (no auth code), account.tsx (signed-in, lazy)
 │   ├── public-footer.tsx         # Marketing site footer
 │   ├── public-hero.tsx           # Shared hero section (eyebrow, heading, CTA)
-│   ├── cta-banner.tsx            # Full-width CTA banner
+│   ├── cta-banner.tsx            # Full-width CTA banner + `CTA_PRIMARY_ACTION`/`CTA_SECONDARY_ACTION` button classes (theme tokens; public pages never hardcode `bg-|text-|border-white`, enforced by `src/app/(public)/public-theme-tokens.guard.test.ts`)
 │   ├── fade-in-on-scroll.tsx     # IntersectionObserver scroll animation
 │   ├── tracked-link.tsx          # Link with Vercel Analytics click tracking
 │   ├── cookie-consent-banner.tsx # GDPR-compliant cookie consent (essential + analytics categories)
