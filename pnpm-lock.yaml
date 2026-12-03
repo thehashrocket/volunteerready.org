@@ -169,7 +169,7 @@ overrides:
   vite: ^8.3.5
   esbuild: ^0.28.1
   brace-expansion: ^5.0.12
-  ws: ^8.21.0
+  ws: ^8.23.0
   zod: ^4.6.6
   glob: ^14.0.3
   effect: ^3.22.1
@@ -246,7 +246,7 @@ importers:
         version: 2.0.1(next@16.4.6(@babel/core@7.29.7(supports-color@8.1.1))(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(vue@3.5.44(typescript@7.0.2))
       '@vercel/functions':
         specifier: ^3.11.4
-        version: 3.11.4(ws@8.22.1)
+        version: 3.11.4(ws@8.23.1)
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -3397,7 +3397,7 @@ packages:
     engines: {node: '>= 20'}
     peerDependencies:
       '@aws-sdk/credential-provider-web-identity': '*'
-      ws: ^8.21.0
+      ws: ^8.23.0
     peerDependenciesMeta:
       '@aws-sdk/credential-provider-web-identity':
         optional: true
@@ -5318,8 +5318,8 @@ packages:
     engines: {node: '>=20.11'}
     hasBin: true
 
-  ws@8.22.1:
-    resolution: {integrity: sha512-oyL6OPYme/CmiFvNuGzeoxCJ4nOrZE2O1FwM9MWM1AsGri6nLXB2pg+lNA8aLeXMSav0J6eIVS1j6vUPzUtK9g==}
+  ws@8.23.1:
+    resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -7974,11 +7974,11 @@ snapshots:
     dependencies:
       execa: 5.1.1
 
-  '@vercel/functions@3.11.4(ws@8.22.1)':
+  '@vercel/functions@3.11.4(ws@8.23.1)':
     dependencies:
       '@vercel/oidc': 5.0.0
     optionalDependencies:
-      ws: 8.22.1
+      ws: 8.23.1
 
   '@vercel/oidc@5.0.0':
     dependencies:
@@ -9676,7 +9676,7 @@ snapshots:
       recast: 0.23.21
       semver: 7.8.5
       use-sync-external-store: 1.7.0(react@19.3.1)
-      ws: 8.22.1
+      ws: 8.23.1
     optionalDependencies:
       '@types/react': 19.3.0
     transitivePeerDependencies:
@@ -10017,7 +10017,7 @@ snapshots:
 
   why-is-node-running@3.2.1: {}
 
-  ws@8.22.1: {}
+  ws@8.23.1: {}
 
   wsl-utils@0.1.0:
     dependencies:

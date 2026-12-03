@@ -177,11 +177,18 @@ before GitHub raised Dependabot alerts for them. Reached via `minimatch` → `gl
 `@storybook/react-vite` and `@sentry/bundler-plugins` (`@sentry/bundler-plugin-core`
 before the `@sentry/nextjs` 11 upgrade).
 
-### `ws` — `^8.21.0`
+### `ws` — `^8.23.0`
 
 **High** — memory exhaustion from crafted WebSocket frames. Closed in
 [#151](https://github.com/thehashrocket/volunteerready.org/pull/151). Reached
 via `jsdom` (vitest) and `storybook`; dev and build tooling only.
+
+Raised from `^8.21.0` for GHSA-37g9-w4hg-h9qr (**high**) — memory exhaustion
+via unbounded automatic pong responses, fixed in 8.23.0. Found by the
+`Security advisories` gate on
+[#305](https://github.com/thehashrocket/volunteerready.org/pull/305). `ws` now
+also arrives as an optional dependency of `@vercel/functions`, a production
+dependency, so this override is no longer dev-only.
 
 ### `zod` — `^4.6.6`
 
