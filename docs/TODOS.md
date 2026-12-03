@@ -6137,9 +6137,9 @@ heading; About/Security hero CTAs; stats-bar Fraunces numbers). Deferred:
   normal-size text. Predates #131 (the old `bg-white`/`text-white` rendered
   the same). Needs a palette decision: a darker dark-mode band or a
   dedicated on-band ink token (`src/app/globals.css:138-139`).
-- ~~**[P3] Pill-radius policy**~~ ✅ **Completed (2026-12-02)** — DESIGN.md's
+- ~~**[P3] Pill-radius policy**~~ ✅ **Completed v0.46.3.1 (2026-12-03)** — DESIGN.md's
   radius scale now names pill CTAs on public marketing pages as an intentional
-  exception (app and form buttons stay `md`), with a Decisions Log row
+  exception (app buttons and the `/apply/[orgSlug]` form stay `md`), with a Decisions Log row
   (issue #132).
 - **[P3] JSON-LD script-tag console warning** on public pages (FAQ/breadcrumb
   components render `<script>` inside React trees).
