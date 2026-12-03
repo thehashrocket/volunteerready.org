@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { ComparisonTable } from '@/components/comparison-table';
 import { CoordinatorBlock } from '@/components/coordinator-block';
-import { CTABanner } from '@/components/cta-banner';
+import { CTA_SECONDARY_ACTION, CTABanner } from '@/components/cta-banner';
 import { FaqSection } from '@/components/faq-section';
 import { JsonLdBreadcrumb } from '@/components/json-ld-breadcrumb';
 import { LeadCaptureForm } from '@/components/lead-capture-form';
@@ -130,7 +130,7 @@ export default async function LocationPage({
 						<Button
 							size="lg"
 							variant="outline"
-							className="rounded-full border-white/30 bg-transparent px-8 text-white hover:bg-white/10"
+							className={CTA_SECONDARY_ACTION}
 							asChild
 						>
 							<a

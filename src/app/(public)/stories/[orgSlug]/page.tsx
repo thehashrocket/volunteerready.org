@@ -2,7 +2,7 @@ import { Shield } from 'lucide-react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound, redirect } from 'next/navigation';
-import { CTABanner } from '@/components/cta-banner';
+import { CTA_PRIMARY_ACTION, CTABanner } from '@/components/cta-banner';
 import { Eyebrow } from '@/components/eyebrow';
 import { FadeInOnScroll } from '@/components/fade-in-on-scroll';
 import { JsonLdBreadcrumb } from '@/components/json-ld-breadcrumb';
@@ -237,11 +237,7 @@ export default async function StoryPage({ params }: Props) {
 				heading="Ready to automate your volunteer management?"
 				description="Our founder will personally set up your account — free. No contract, no credit card."
 				actions={
-					<Button
-						asChild
-						size="lg"
-						className="rounded-full bg-white px-8 text-primary hover:bg-white/90"
-					>
+					<Button asChild size="lg" className={CTA_PRIMARY_ACTION}>
 						<TrackedLink
 							href={FOUNDER_BOOKING_URL}
 							eventLabel="Get set up free (story CTA)"

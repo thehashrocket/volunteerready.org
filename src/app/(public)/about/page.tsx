@@ -1,7 +1,11 @@
 import { Heart, Shield, TrendingUp, Zap } from 'lucide-react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import { CTABanner } from '@/components/cta-banner';
+import {
+	CTA_PRIMARY_ACTION,
+	CTA_SECONDARY_ACTION,
+	CTABanner,
+} from '@/components/cta-banner';
 import { Eyebrow } from '@/components/eyebrow';
 import { FadeInOnScroll } from '@/components/fade-in-on-scroll';
 import { JsonLdBreadcrumb } from '@/components/json-ld-breadcrumb';
@@ -400,11 +404,7 @@ export default function AboutPage() {
 				description="Join the people and organizations already making a difference through VolunteerReady."
 				actions={
 					<>
-						<Button
-							asChild
-							size="lg"
-							className="rounded-full bg-white px-8 text-primary hover:bg-white/90"
-						>
+						<Button asChild size="lg" className={CTA_PRIMARY_ACTION}>
 							<TrackedLink
 								href="/login?callbackUrl=/app/my-applications"
 								eventLabel="Start volunteering (about)"
@@ -417,7 +417,7 @@ export default function AboutPage() {
 							asChild
 							size="lg"
 							variant="outline"
-							className="rounded-full border-white/30 bg-transparent px-8 text-white hover:bg-white/10"
+							className={CTA_SECONDARY_ACTION}
 						>
 							<TrackedLink
 								href="/login?callbackUrl=/app/onboarding"
