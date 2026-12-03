@@ -205,6 +205,28 @@ describe('AppLayout company resolution under impersonation', () => {
 			'hasCompany:true companyId:admin-company',
 		);
 	});
+
+	// Value: protects=a failed impersonation lookup puts no session-derived company (the real admin's) in the nav;
+	// fails_when=the layout falls back to session.companyId when resolutionFailed;
+	// why_new=the test above covers the session company only for a successful non-impersonating lookup;
+	// seam=none; no_claim=AppShell rendering and company page access (AppShell stubbed; unit only)
+	it('SECURITY: does not put the admin session company in the nav when impersonation resolution failed (#157)', async () => {
+		mockGetServerSession.mockResolvedValueOnce({
+			user: { id: ADMIN_ID },
+			companyId: 'admin-company',
+		});
+		mockGetImpersonationContext.mockResolvedValueOnce({
+			...notImpersonating(),
+			resolutionFailed: true,
+		});
+
+		render(await AppLayout({ children: <div /> }));
+
+		expect(mockListCompaniesForUser).not.toHaveBeenCalled();
+		expect(screen.getByTestId('app-shell')).toHaveTextContent(
+			'hasCompany:false companyId:null',
+		);
+	});
 });
 
 describe('AppLayout no-org redirect target', () => {

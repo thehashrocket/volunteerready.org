@@ -62,7 +62,10 @@ export default async function AppLayout({
 		// session token for an impersonated target to persist a "current
 		// company" choice into.
 		companyId = memberships.length === 1 ? memberships[0].company.id : null;
-	} else {
+	} else if (!resolutionFailed) {
+		// Not on a failed impersonation lookup: the session is the real admin's,
+		// so its company would put the admin's own tenant in the nav mid-
+		// impersonation. Leave hasCompany false and companyId null (#157).
 		const sessionExt = session as
 			| (typeof session & { companyId?: string | null })
 			| null;
