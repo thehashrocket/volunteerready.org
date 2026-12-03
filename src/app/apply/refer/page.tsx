@@ -1,6 +1,6 @@
 import { ArrowRight, Shield } from 'lucide-react';
 import type { Metadata } from 'next';
-import { CTABanner } from '@/components/cta-banner';
+import { CTA_PRIMARY_ACTION, CTABanner } from '@/components/cta-banner';
 import { PublicHero } from '@/components/public-hero';
 import { TrackedLink } from '@/components/tracked-link';
 import { Button } from '@/components/ui/button';
@@ -87,11 +87,7 @@ export default async function ReferralPage({
 				heading="Ready to automate your background checks?"
 				description="Our founder will personally set up your account — free. No contract, no credit card."
 				actions={
-					<Button
-						asChild
-						size="lg"
-						className="rounded-full bg-white px-8 text-primary hover:bg-white/90"
-					>
+					<Button asChild size="lg" className={CTA_PRIMARY_ACTION}>
 						<TrackedLink
 							href={FOUNDER_BOOKING_URL}
 							eventLabel="Get set up free (referral bottom)"
