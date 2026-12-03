@@ -6120,7 +6120,9 @@ heading; About/Security hero CTAs; stats-bar Fraunces numbers). Deferred:
   now use `CTA_PRIMARY_ACTION`/`CTA_SECONDARY_ACTION` from
   `src/components/cta-banner.tsx`, and
   `src/app/(public)/public-theme-tokens.guard.test.ts` fails on any new
-  `bg-|text-|border-white` under `src/app/(public)` (issue #131).
+  `bg-|text-|border-white` under `src/app/(public)` or `src/app/apply`
+  (issue #131). `/login`'s fixed dark brand panel is deliberately out of
+  scope.
 - **[P3] Pill-radius policy** — `rounded-full px-8` CTAs contradict
   DESIGN.md "md: 8px buttons"; the pills look intentional — recommend
   amending DESIGN.md instead of the buttons.
