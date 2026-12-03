@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.46.2.0] - 2026-12-02
+
+**Public volunteer application pages stay open to everyone, even if site routing changes later.**
+
+### Fixed
+
+- The sign-in check for the staff app now applies only to `/app` and the
+  pages under it. Before, it matched anything whose address began with
+  "/app", so a future routing change could have sent anyone opening a public
+  `/apply` link or the application status page to sign in instead of letting
+  them apply.
+
 ## [0.46.1.0] - 2026-12-02
 
 **Call-to-action buttons on public pages read properly in dark mode.**
