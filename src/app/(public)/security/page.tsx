@@ -9,7 +9,7 @@ import {
 	Users,
 } from 'lucide-react';
 import type { Metadata } from 'next';
-import { CTABanner } from '@/components/cta-banner';
+import { CTA_PRIMARY_ACTION, CTABanner } from '@/components/cta-banner';
 import { FadeInOnScroll } from '@/components/fade-in-on-scroll';
 import { JsonLdBreadcrumb } from '@/components/json-ld-breadcrumb';
 import { PublicHero } from '@/components/public-hero';
@@ -224,11 +224,7 @@ export default function SecurityPage() {
 				heading="Ready to get started?"
 				description="Create a free account backed by enterprise-grade security. No credit card required."
 				actions={
-					<Button
-						asChild
-						size="lg"
-						className="rounded-full bg-white px-8 text-primary hover:bg-white/90"
-					>
+					<Button asChild size="lg" className={CTA_PRIMARY_ACTION}>
 						<TrackedLink
 							href="/login?callbackUrl=/app/onboarding"
 							eventLabel="Get started (security)"

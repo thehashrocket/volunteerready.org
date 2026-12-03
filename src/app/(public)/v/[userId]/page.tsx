@@ -243,7 +243,7 @@ function CredentialCard({
 					)}
 				</div>
 			</div>
-			<Badge className="ml-auto shrink-0 bg-primary text-xs text-white hover:bg-primary">
+			<Badge className="ml-auto shrink-0 bg-primary text-xs text-primary-foreground hover:bg-primary">
 				Verified
 			</Badge>
 		</div>

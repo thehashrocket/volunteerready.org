@@ -1,6 +1,16 @@
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
+/**
+ * Button classes for actions on the banner's `bg-primary` band. Tokens, not
+ * `bg-white`/`text-white`, so they follow the theme like the band itself (#131).
+ * Pill radius is the DESIGN.md marketing-CTA exception (#132).
+ */
+export const CTA_PRIMARY_ACTION =
+	'rounded-full bg-primary-foreground px-8 text-primary hover:bg-primary-foreground/90';
+export const CTA_SECONDARY_ACTION =
+	'rounded-full border-primary-foreground/30 bg-transparent px-8 text-primary-foreground hover:bg-primary-foreground/10';
+
 type CTABannerProps = {
 	icon?: LucideIcon;
 	heading: ReactNode;

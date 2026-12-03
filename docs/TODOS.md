@@ -6115,10 +6115,12 @@ heading; About/Security hero CTAs; stats-bar Fraunces numbers). Deferred:
 - **[P3] Two hero systems** — PublicHero vs LocationHero (different grids,
   breakpoints, alignment) plus hand-rolled centered heroes on
   stories/locations/opportunities index pages.
-- **[P3] Dark-mode coverage on public pages** — theme toggle is exposed
-  publicly but public pages have no `dark:` classes; tokens carry most
-  surfaces (verified), but hardcoded whites are a per-page risk. Either
-  sweep or hide the toggle on public routes.
+- ~~**[P3] Dark-mode coverage on public pages**~~ ✅ **Completed (2026-12-02)** —
+  swept every hardcoded white on public pages to tokens: `CTABanner` actions
+  now use `CTA_PRIMARY_ACTION`/`CTA_SECONDARY_ACTION` from
+  `src/components/cta-banner.tsx`, and
+  `src/app/(public)/public-theme-tokens.guard.test.ts` fails on any new
+  `bg-|text-|border-white` under `src/app/(public)` (issue #131).
 - **[P3] Pill-radius policy** — `rounded-full px-8` CTAs contradict
   DESIGN.md "md: 8px buttons"; the pills look intentional — recommend
   amending DESIGN.md instead of the buttons.

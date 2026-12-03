@@ -8,7 +8,7 @@ import {
 	UserCheck,
 } from 'lucide-react';
 import type { Metadata } from 'next';
-import { CTABanner } from '@/components/cta-banner';
+import { CTA_PRIMARY_ACTION, CTABanner } from '@/components/cta-banner';
 import { FadeInOnScroll } from '@/components/fade-in-on-scroll';
 import { FaqSection } from '@/components/faq-section';
 import { JsonLdBreadcrumb } from '@/components/json-ld-breadcrumb';
@@ -337,11 +337,7 @@ export default function ForVolunteersPage() {
 				heading="Ready to make your move?"
 				description="Create a free account and start exploring opportunities matched to your skills. No credit card required."
 				actions={
-					<Button
-						asChild
-						size="lg"
-						className="rounded-full bg-white px-8 text-primary hover:bg-white/90"
-					>
+					<Button asChild size="lg" className={CTA_PRIMARY_ACTION}>
 						<TrackedLink
 							href="/login?callbackUrl=/app/my-applications"
 							eventLabel="Sign in (bottom CTA)"
