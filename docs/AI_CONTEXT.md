@@ -211,7 +211,7 @@ src/
 │   ├── slug.ts                   # URL slug utilities
 │   └── utils.ts                  # General utilities (cn, etc.)
 │
-├── middleware.ts                  # Auth middleware — protects /app/* routes
+├── proxy.ts                      # Auth proxy (Next 16's renamed middleware) — protects /app and /app/* routes
 └── styles/globals.css            # Tailwind directives + CSS variables
 
 prisma/
@@ -544,7 +544,7 @@ pnpm import:roster --org <slug-or-id> --file <path.csv> [--dry-run] [--yes] [--a
 | `src/server/domain/volunteer-screening.ts` | Core domain logic and types |
 | `src/server/services/volunteer-screening.ts` | Primary service orchestration pattern |
 | `src/server/trpc/routers/screener.ts` | Largest router — shows tRPC patterns |
-| `src/middleware.ts` | Auth middleware for route protection |
+| `src/proxy.ts` | Auth proxy for route protection — matches `/app` on a segment boundary, so public `/apply/**` is never gated |
 | `src/server/auth.ts` | NextAuth configuration + session org resolution |
 | `src/server/repositories/auditRepo.ts` | Audit logging (both standalone and transactional variants) + cursor-paginated query API for the platform-admin viewer |
 | `src/server/domain/impersonation.ts` | Impersonation constants, reason Zod schema, `EffectiveUser` type, audit action constants |
