@@ -6119,9 +6119,10 @@ heading; About/Security hero CTAs; stats-bar Fraunces numbers). Deferred:
   publicly but public pages have no `dark:` classes; tokens carry most
   surfaces (verified), but hardcoded whites are a per-page risk. Either
   sweep or hide the toggle on public routes.
-- **[P3] Pill-radius policy** — `rounded-full px-8` CTAs contradict
-  DESIGN.md "md: 8px buttons"; the pills look intentional — recommend
-  amending DESIGN.md instead of the buttons.
+- ~~**[P3] Pill-radius policy**~~ ✅ **Completed (2026-12-02)** — DESIGN.md's
+  radius scale now names pill CTAs on public marketing pages as an intentional
+  exception (app and form buttons stay `md`), with a Decisions Log row
+  (issue #132).
 - **[P3] JSON-LD script-tag console warning** on public pages (FAQ/breadcrumb
   components render `<script>` inside React trees).
 
