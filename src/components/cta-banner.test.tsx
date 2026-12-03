@@ -77,5 +77,9 @@ describe('CTABanner', () => {
 		expect(merged).not.toContain('dark:border-input');
 		expect(merged).not.toContain('dark:hover:bg-input/50');
 		expect(merged).toContain('dark:bg-transparent');
+		// Hover keeps the light label; the variant's near-black accent ink
+		// would vanish on the green band.
+		expect(merged).not.toContain('hover:text-accent-foreground');
+		expect(merged).toContain('hover:text-primary-foreground');
 	});
 });
