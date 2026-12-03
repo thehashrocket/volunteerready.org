@@ -8,11 +8,12 @@ import type { ReactNode } from 'react';
  */
 export const CTA_PRIMARY_ACTION =
 	'rounded-full bg-primary-foreground px-8 text-primary hover:bg-primary-foreground/90';
-// The `dark:` repeats are required: the outline variant carries
-// `dark:bg-input/30 dark:border-input`, which tailwind-merge keeps beside
-// unprefixed classes, so without them dark mode shows a grey filled pill.
+// The `dark:`/`hover:text-` repeats are required: the outline variant carries
+// `dark:bg-input/30 dark:border-input` and `hover:text-accent-foreground`,
+// which tailwind-merge keeps beside our classes: without these, dark mode
+// shows a grey filled pill and hover turns the label near-black.
 export const CTA_SECONDARY_ACTION =
-	'rounded-full border-primary-foreground/30 bg-transparent px-8 text-primary-foreground hover:bg-primary-foreground/10 dark:border-primary-foreground/30 dark:bg-transparent dark:hover:bg-primary-foreground/10';
+	'rounded-full border-primary-foreground/30 bg-transparent px-8 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground dark:border-primary-foreground/30 dark:bg-transparent dark:hover:bg-primary-foreground/10';
 
 type CTABannerProps = {
 	icon?: LucideIcon;
