@@ -47,53 +47,22 @@ describe('proxy', () => {
 			expect(res.headers.get('x-pathname')).toBeNull();
 		});
 
-		// ---------------------------------------------------------------------
-		// The two gates DISAGREE, and one live public route sits in the gap.
-		//
-		//   config.matcher       '/app/:path*'        → segment match
-		//   proxy() internally   startsWith('/app')   → prefix match
-		//
-		// `/apply/[orgSlug]` is the public volunteer application flow — a route
-		// anonymous users are *supposed* to reach, and the platform's main
-		// conversion path. The matcher is the only thing keeping proxy() away
-		// from it: `/apply/x` has first segment `apply`, which `/app/:path*`
-		// does not match. But if proxy() is ever called for it — a widened
-		// matcher, a Next change in how matchers resolve, someone adding
-		// '/apply/:path*' for an unrelated reason — the prefix test inside
-		// redirects every applicant to /login.
-		//
-		// These tests pin the disagreement rather than paper over it, so the
-		// day someone touches the matcher this is a red test naming the exact
-		// route at risk instead of a support ticket about applications
-		// disappearing. Fixing it properly means matching on a segment
-		// boundary (`/app` or `/app/`), which is a behaviour change and is
-		// deliberately not bundled into a security-patch PR. Tracked as #188.
-		// ---------------------------------------------------------------------
+		// `/apply/[orgSlug]` is the public volunteer application flow — the
+		// platform's main conversion path — and shares its first four letters
+		// with `/app`. proxy() matches on a segment boundary so it agrees with
+		// `config.matcher`; if the matcher is ever widened, these routes must
+		// still pass through rather than redirect applicants to /login (#188).
 		it.each([
+			['http://localhost/apply', 'the apply root'],
 			['http://localhost/apply/helping-hands', 'the public apply flow'],
 			['http://localhost/application-status', 'a hypothetical sibling'],
-		])('would gate %s if the matcher ever reached it (%s)', (url) => {
+			['http://localhost/apps', 'a plural prefix'],
+		])('passes through %s even if the matcher reached it (%s)', (url) => {
 			const res = proxy(request(url));
 
-			expect(isPassThrough(res)).toBe(false);
-			expect(res.status).toBe(307);
-		});
-
-		it('is kept away from /apply today by the matcher, not by proxy()', () => {
-			// The load-bearing half of the pair above. If this ever changes,
-			// `/apply/**` starts being evaluated by the prefix test.
-			//
-			// Verified empirically rather than assumed: the compiled matcher in
-			// `.next/server/functions-config-manifest.json` after a 16.2.12 build
-			// is
-			//   ^(?:\/(_next\/data\/[^/]{1,}))?\/app(?:\/(...))?...[\/#\?]?$
-			// which matches /app, /app/volunteers and /app/company/x/esg, and does
-			// NOT match /apply, /apply/helping-hands or /application-status. That
-			// artifact is a build output and so cannot be asserted from CI (CI does
-			// not run `next build`), which is why the assertion here is on the
-			// source matcher instead.
-			expect(config.matcher).toEqual(['/app/:path*']);
-			expect('/apply/helping-hands'.startsWith('/app')).toBe(true);
+			expect(isPassThrough(res)).toBe(true);
+			expect(res.headers.get('location')).toBeNull();
+			expect(res.headers.get('x-pathname')).toBeNull();
 		});
 	});
 
