@@ -2,6 +2,8 @@
 
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import {
 	CTA_PRIMARY_ACTION,
 	CTA_SECONDARY_ACTION,
@@ -58,5 +60,22 @@ describe('CTABanner', () => {
 	])('%s follows the theme via primary-foreground tokens', (_name, classes) => {
 		expect(classes).not.toMatch(/\b(?:bg|text|border)-white\b/);
 		expect(classes).toMatch(/\bprimary-foreground\b/);
+	});
+
+	/**
+	 * Value: protects=the dark-mode look of the outlined secondary CTA on the
+	 * banner band; fails_when=the outline variant's `dark:bg-input/30` /
+	 * `dark:border-input` survive tailwind-merge and paint a grey filled pill
+	 * on the green band (the pre-#131 dark-mode bug); seam=none (same merge
+	 * Button runs); no_claim=rendered pixels.
+	 */
+	it('CTA_SECONDARY_ACTION beats the outline variant in dark mode', () => {
+		const merged = cn(
+			buttonVariants({ variant: 'outline', className: CTA_SECONDARY_ACTION }),
+		).split(/\s+/);
+		expect(merged).not.toContain('dark:bg-input/30');
+		expect(merged).not.toContain('dark:border-input');
+		expect(merged).not.toContain('dark:hover:bg-input/50');
+		expect(merged).toContain('dark:bg-transparent');
 	});
 });
