@@ -7,7 +7,11 @@ const sessionCookieNames = [
 ];
 
 export function proxy(req: NextRequest) {
-	if (!req.nextUrl.pathname.startsWith('/app')) {
+	// Segment-boundary match, so this agrees with `config.matcher` below.
+	// A bare `startsWith('/app')` would also gate `/apply/[orgSlug]` — the
+	// public volunteer application flow — if the matcher ever reached it (#188).
+	const path = req.nextUrl.pathname;
+	if (path !== '/app' && !path.startsWith('/app/')) {
 		return NextResponse.next();
 	}
 
