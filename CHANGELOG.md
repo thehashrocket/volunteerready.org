@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.46.3.0] - 2026-12-02
+
+**The Volunteers link in the staff menu and the Volunteers page now always agree on which organization you're working in.**
+
+### Fixed
+
+- The staff menu and the Volunteers and Shifts pages now work out your
+  current organization the same way. Before, the menu could show a
+  Volunteers link for one organization while the page itself checked another.
+- If the app can't confirm who a support admin is viewing as, it now shows a
+  minimal menu with no organization or company links, instead of falling back
+  to the admin's own. The admin also stays where they are instead of being
+  sent to the new-organization setup screen.
+
 ## [0.46.2.0] - 2026-12-02
 
 **Public volunteer application pages stay open to everyone, even if site routing changes later.**
