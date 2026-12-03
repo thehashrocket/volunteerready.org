@@ -138,7 +138,7 @@ src/
 │   ├── public-header/            # Marketing header: shell.tsx (no auth code), account.tsx (signed-in, lazy)
 │   ├── public-footer.tsx         # Marketing site footer
 │   ├── public-hero.tsx           # Shared hero section (eyebrow, heading, CTA)
-│   ├── cta-banner.tsx            # Full-width CTA banner
+│   ├── cta-banner.tsx            # Full-width CTA banner + `CTA_PRIMARY_ACTION`/`CTA_SECONDARY_ACTION` button classes (theme tokens; public pages never hardcode `bg-|text-|border-white`, enforced by `src/app/(public)/public-theme-tokens.guard.test.ts`)
 │   ├── fade-in-on-scroll.tsx     # IntersectionObserver scroll animation
 │   ├── tracked-link.tsx          # Link with Vercel Analytics click tracking
 │   ├── cookie-consent-banner.tsx # GDPR-compliant cookie consent (essential + analytics categories)
@@ -211,7 +211,7 @@ src/
 │   ├── slug.ts                   # URL slug utilities
 │   └── utils.ts                  # General utilities (cn, etc.)
 │
-├── middleware.ts                  # Auth middleware — protects /app/* routes
+├── proxy.ts                      # Auth proxy (Next 16's renamed middleware) — protects /app and /app/* routes
 └── styles/globals.css            # Tailwind directives + CSS variables
 
 prisma/
@@ -544,7 +544,7 @@ pnpm import:roster --org <slug-or-id> --file <path.csv> [--dry-run] [--yes] [--a
 | `src/server/domain/volunteer-screening.ts` | Core domain logic and types |
 | `src/server/services/volunteer-screening.ts` | Primary service orchestration pattern |
 | `src/server/trpc/routers/screener.ts` | Largest router — shows tRPC patterns |
-| `src/middleware.ts` | Auth middleware for route protection |
+| `src/proxy.ts` | Auth proxy for route protection — matches `/app` on a segment boundary, so public `/apply/**` is never gated |
 | `src/server/auth.ts` | NextAuth configuration + session org resolution |
 | `src/server/repositories/auditRepo.ts` | Audit logging (both standalone and transactional variants) + cursor-paginated query API for the platform-admin viewer |
 | `src/server/domain/impersonation.ts` | Impersonation constants, reason Zod schema, `EffectiveUser` type, audit action constants |

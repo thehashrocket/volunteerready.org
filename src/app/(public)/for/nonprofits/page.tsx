@@ -9,7 +9,11 @@ import {
 	Users,
 } from 'lucide-react';
 import type { Metadata } from 'next';
-import { CTABanner } from '@/components/cta-banner';
+import {
+	CTA_PRIMARY_ACTION,
+	CTA_SECONDARY_ACTION,
+	CTABanner,
+} from '@/components/cta-banner';
 import { Eyebrow } from '@/components/eyebrow';
 import { FaqSection } from '@/components/faq-section';
 import { JsonLdBreadcrumb } from '@/components/json-ld-breadcrumb';
@@ -314,11 +318,7 @@ export default async function ForNonprofitsPage() {
 				description="Set up your organization in minutes. No contract, no credit card required to get started."
 				actions={
 					<>
-						<Button
-							asChild
-							size="lg"
-							className="rounded-full bg-white px-8 text-primary hover:bg-white/90"
-						>
+						<Button asChild size="lg" className={CTA_PRIMARY_ACTION}>
 							<TrackedLink
 								href={FOUNDER_BOOKING_URL}
 								eventLabel="Book a setup call (bottom CTA)"
@@ -331,7 +331,7 @@ export default async function ForNonprofitsPage() {
 							asChild
 							size="lg"
 							variant="outline"
-							className="rounded-full border-white/30 bg-transparent px-8 text-white hover:bg-white/10"
+							className={CTA_SECONDARY_ACTION}
 						>
 							<TrackedLink
 								href="/pricing"

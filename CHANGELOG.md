@@ -2,6 +2,34 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.46.2.0] - 2026-12-02
+
+**Public volunteer application pages stay open to everyone, even if site routing changes later.**
+
+### Fixed
+
+- The sign-in check for the staff app now applies only to `/app` and the
+  pages under it. Before, it matched anything whose address began with
+  "/app", so a future routing change could have sent anyone opening a public
+  `/apply` link or the application status page to sign in instead of letting
+  them apply.
+
+## [0.46.1.0] - 2026-12-02
+
+**Call-to-action buttons on public pages read properly in dark mode.**
+
+### Fixed
+
+- The outlined "See how it works" style buttons on the green call-to-action
+  band no longer turn into a grey filled pill in dark mode. They stay
+  see-through with a light border, as they look in light mode.
+- Hovering those outlined buttons no longer turns their label near-black on
+  the green band, in either theme.
+- Every call-to-action button on the homepage, pricing, about, security,
+  screening, stories, location and "for" pages, plus the referral page, now
+  takes its colours from the site theme instead of fixed white, so a future
+  theme change reaches all of them at once.
+
 ## [0.46.0.3] - 2026-12-01
 
 **The /screening calculator only asks for what it uses.**

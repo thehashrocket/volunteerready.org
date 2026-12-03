@@ -1,6 +1,6 @@
 import { Check, Minus } from 'lucide-react';
 import type { Metadata } from 'next';
-import { CTABanner } from '@/components/cta-banner';
+import { CTA_PRIMARY_ACTION, CTABanner } from '@/components/cta-banner';
 import { Eyebrow } from '@/components/eyebrow';
 import { FadeInOnScroll } from '@/components/fade-in-on-scroll';
 import { JsonLdBreadcrumb } from '@/components/json-ld-breadcrumb';
@@ -392,11 +392,7 @@ export default function PricingPage() {
 				}
 				description="No credit card required. Set up your organization in under a minute."
 				actions={
-					<Button
-						asChild
-						size="lg"
-						className="rounded-full bg-white px-8 text-primary hover:bg-white/90"
-					>
+					<Button asChild size="lg" className={CTA_PRIMARY_ACTION}>
 						<TrackedLink
 							href="/login?callbackUrl=/app/onboarding"
 							eventLabel="Get started free (bottom CTA)"

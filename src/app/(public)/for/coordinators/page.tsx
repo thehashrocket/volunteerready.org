@@ -2,7 +2,11 @@ import { CalendarCheck } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { CTABanner } from '@/components/cta-banner';
+import {
+	CTA_PRIMARY_ACTION,
+	CTA_SECONDARY_ACTION,
+	CTABanner,
+} from '@/components/cta-banner';
 import { JsonLdBreadcrumb } from '@/components/json-ld-breadcrumb';
 import { PublicHero } from '@/components/public-hero';
 import { TrackedLink } from '@/components/tracked-link';
@@ -152,11 +156,7 @@ function Actions({ placement }: { placement: 'hero' | 'bottom' }) {
 			<Button
 				asChild
 				size="lg"
-				className={
-					onBanner
-						? 'rounded-full bg-white px-8 text-primary hover:bg-white/90'
-						: 'rounded-full px-8'
-				}
+				className={onBanner ? CTA_PRIMARY_ACTION : 'rounded-full px-8'}
 			>
 				<TrackedLink
 					href={START_FREE_HREF}
@@ -170,11 +170,7 @@ function Actions({ placement }: { placement: 'hero' | 'bottom' }) {
 				asChild
 				variant="outline"
 				size="lg"
-				className={
-					onBanner
-						? 'rounded-full border-white/30 bg-transparent px-8 text-white hover:bg-white/10'
-						: 'rounded-full px-8'
-				}
+				className={onBanner ? CTA_SECONDARY_ACTION : 'rounded-full px-8'}
 			>
 				<TrackedLink
 					href={FOUNDER_BOOKING_URL}

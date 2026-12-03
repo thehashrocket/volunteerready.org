@@ -6121,10 +6121,22 @@ heading; About/Security hero CTAs; stats-bar Fraunces numbers). Deferred:
 - **[P3] Two hero systems** — PublicHero vs LocationHero (different grids,
   breakpoints, alignment) plus hand-rolled centered heroes on
   stories/locations/opportunities index pages.
-- **[P3] Dark-mode coverage on public pages** — theme toggle is exposed
-  publicly but public pages have no `dark:` classes; tokens carry most
-  surfaces (verified), but hardcoded whites are a per-page risk. Either
-  sweep or hide the toggle on public routes.
+- ~~**[P3] Dark-mode coverage on public pages**~~ ✅ **Completed v0.46.1.0 (2026-12-02)** —
+  swept every hardcoded white on public pages to tokens: `CTABanner` actions
+  now use `CTA_PRIMARY_ACTION`/`CTA_SECONDARY_ACTION` from
+  `src/components/cta-banner.tsx`, and
+  `src/app/(public)/public-theme-tokens.guard.test.ts` fails on any new
+  `bg-|text-|border-white` under `src/app/(public)` or `src/app/apply`
+  (issue #131). `CTA_SECONDARY_ACTION` also repeats its classes under
+  `dark:` so the outline variant's `dark:bg-input/30` no longer paints a
+  grey filled pill on the dark-mode band. `/login`'s fixed dark brand panel
+  is deliberately out of scope.
+- **[P3] Dark-mode CTA band contrast** — in dark mode `--primary` is
+  `#3D8B5F` while `--primary-foreground` stays near-white, so banner copy and
+  the primary pill's `text-primary` label sit around 4:1, under WCAG AA for
+  normal-size text. Predates #131 (the old `bg-white`/`text-white` rendered
+  the same). Needs a palette decision: a darker dark-mode band or a
+  dedicated on-band ink token (`src/app/globals.css:138-139`).
 - **[P3] Pill-radius policy** — `rounded-full px-8` CTAs contradict
   DESIGN.md "md: 8px buttons"; the pills look intentional — recommend
   amending DESIGN.md instead of the buttons.
