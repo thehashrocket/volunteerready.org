@@ -188,7 +188,8 @@ via unbounded automatic pong responses, fixed in 8.23.0. Found by the
 `Security advisories` gate on
 [#305](https://github.com/thehashrocket/volunteerready.org/pull/305). `ws` now
 also arrives as an optional dependency of `@vercel/functions`, a production
-dependency, so this override is no longer dev-only.
+dependency, so this override is no longer dev-only. Its `SECURITY_FLOORS` entry pins
+8.23.0.
 
 ### `zod` — `^4.6.6`
 
@@ -323,13 +324,14 @@ override is retired when its **reason** expires (the package leaves the tree, or
 its dependents' declared ranges rise above the fix), never because a resolve
 came back unchanged.
 
-**Two security overrides carry no `SECURITY_FLOORS` entry** — `@babel/core`
-and `ws` — because they predate the rule in
-[Adding an override](#adding-an-override). They are still guarded in the two
-ways above; what they lack is the assertion that pins the *advisory's* first
+**One security override carries no `SECURITY_FLOORS` entry** — `@babel/core`
+— because it predates the rule in
+[Adding an override](#adding-an-override). It is still guarded in the two
+ways above; what it lacks is the assertion that pins the *advisory's* first
 patched version, so a later range change could drop below the fix while staying
-green. Adding them needs each advisory's patched version looked up rather than
-guessed; tracked rather than done here.
+green. Adding it needs the advisory's patched version looked up rather than
+guessed; tracked rather than done here. (`ws` got its entry, floor 8.23.0, when
+it was raised for GHSA-37g9-w4hg-h9qr.)
 
 `@opentelemetry/core` (alert #77, closed in
 [#124](https://github.com/thehashrocket/volunteerready.org/pull/124)) was

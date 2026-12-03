@@ -551,6 +551,7 @@ describe('pnpm overrides', () => {
 			minimum: '14.0.2',
 			alerts: '#155, #156, GHSA-3g3m-2fjr-6pw4, GHSA-g3hv-75wg-m249',
 		},
+		ws: { minimum: '8.23.0', alerts: 'GHSA-37g9-w4hg-h9qr' },
 	};
 
 	it.each(Object.entries(SECURITY_FLOORS))(
