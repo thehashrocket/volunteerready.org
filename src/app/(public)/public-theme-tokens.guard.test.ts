@@ -13,6 +13,12 @@ import { describe, expect, it } from 'vitest';
  */
 
 const PUBLIC_DIR = path.dirname(fileURLToPath(import.meta.url));
+const APP_DIR = path.dirname(PUBLIC_DIR);
+
+// Public pages that live outside the (public) group: /apply/** (incl. the
+// /apply/refer marketing page with its own CTABanner). /login is deliberately
+// absent: its brand panel is a fixed dark surface, not a themed one.
+const SCAN_ROOTS = [PUBLIC_DIR, path.join(APP_DIR, 'apply')];
 
 const HARDCODED_WHITE = /\b(?:bg|text|border)-white\b/;
 
@@ -58,16 +64,17 @@ describe('public pages use theme tokens, not hardcoded white', () => {
 
 	it('finds the public page tree (guards against a vacuous pass)', () => {
 		expect(pageFiles(PUBLIC_DIR).length).toBeGreaterThan(10);
+		expect(pageFiles(path.join(APP_DIR, 'apply')).length).toBeGreaterThan(2);
 	});
 
 	it('no public page hardcodes white', () => {
 		const violations: string[] = [];
-		for (const file of pageFiles(PUBLIC_DIR)) {
+		for (const file of SCAN_ROOTS.flatMap((root) => pageFiles(root))) {
 			const lines = stripComments(readFileSync(file, 'utf8')).split('\n');
 			lines.forEach((line, i) => {
 				if (HARDCODED_WHITE.test(line)) {
 					violations.push(
-						`${path.relative(PUBLIC_DIR, file)}:${i + 1}: ${line.trim()}`,
+						`${path.relative(APP_DIR, file)}:${i + 1}: ${line.trim()}`,
 					);
 				}
 			});
