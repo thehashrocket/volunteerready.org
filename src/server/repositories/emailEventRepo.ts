@@ -38,3 +38,130 @@ export async function findSentAddresses(
 
 	return new Set(rows.map((r) => r.to));
 }
+
+type WebhookEventType = 'SENT' | 'DELIVERED' | 'BOUNCED' | 'COMPLAINED';
+
+/** True if this exact (message, recipient, event) was already recorded. */
+export async function hasWebhookEvent(
+	resendId: string,
+	to: string,
+	eventType: WebhookEventType,
+): Promise<boolean> {
+	const row = await prisma.emailEvent.findFirst({
+		where: { resendId, to, eventType },
+		select: { id: true },
+	});
+	return row !== null;
+}
+
+export async function createWebhookEvent(data: {
+	resendId: string | null;
+	to: string;
+	subject: string;
+	eventType: WebhookEventType;
+	payload: object;
+}): Promise<void> {
+	await prisma.emailEvent.create({ data });
+}
+
+/**
+ * Count one bounce for `email` and suppress once the count reaches `cap`.
+ * `email` is the bare-lowercased key `sendEmail` reads (see the webhook route).
+ */
+export async function recordBounce(email: string, cap: number): Promise<void> {
+	const now = new Date();
+	await prisma.emailBounceStatus.upsert({
+		where: { email },
+		create: { email, bounceCount: 1, lastBouncedAt: now, suppressedAt: null },
+		update: { bounceCount: { increment: 1 }, lastBouncedAt: now },
+	});
+	const updated = await prisma.emailBounceStatus.findUnique({
+		where: { email },
+		select: { bounceCount: true, suppressedAt: true },
+	});
+	if (updated && updated.bounceCount >= cap && !updated.suppressedAt) {
+		await prisma.emailBounceStatus.update({
+			where: { email },
+			data: { suppressedAt: now },
+		});
+	}
+}
+
+/**
+ * A spam complaint suppresses immediately. `sendEmail` only skips an address
+ * whose count is at least the cap AND has `suppressedAt`, so both are raised;
+ * an existing higher count is kept.
+ */
+export async function recordComplaint(
+	email: string,
+	cap: number,
+): Promise<void> {
+	const now = new Date();
+	const existing = await prisma.emailBounceStatus.findUnique({
+		where: { email },
+		select: { bounceCount: true, suppressedAt: true },
+	});
+	await prisma.emailBounceStatus.upsert({
+		where: { email },
+		create: { email, bounceCount: cap, lastBouncedAt: now, suppressedAt: now },
+		update: {
+			bounceCount: Math.max(existing?.bounceCount ?? 0, cap),
+			lastBouncedAt: now,
+			suppressedAt: existing?.suppressedAt ?? now,
+		},
+	});
+}
+
+export type OutreachFeedRow = {
+	id: string;
+	resendId: string | null;
+	to: string;
+	eventType: string;
+	createdAt: Date;
+};
+
+/**
+ * Webhook-sourced events after a (createdAt, id) cursor, oldest first.
+ * Callers pass only webhook-only types (DELIVERED/BOUNCED/COMPLAINED); `sendEmail`
+ * writes SENT and SUPPRESSED_UNCLAIMED itself, so those never belong in the feed.
+ */
+export async function listWebhookEventsAfter(args: {
+	after: Date;
+	afterId: string | null;
+	eventTypes: readonly WebhookEventType[];
+	limit: number;
+}): Promise<OutreachFeedRow[]> {
+	return prisma.emailEvent.findMany({
+		where: {
+			eventType: { in: [...args.eventTypes] },
+			resendId: { not: null },
+			OR: [
+				{ createdAt: { gt: args.after } },
+				...(args.afterId
+					? [{ createdAt: args.after, id: { gt: args.afterId } }]
+					: []),
+			],
+		},
+		orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+		take: args.limit,
+		select: {
+			id: true,
+			resendId: true,
+			to: true,
+			eventType: true,
+			createdAt: true,
+		},
+	});
+}
+
+/** Newest webhook-recorded event of the given types (liveness signal). */
+export async function findLatestWebhookEventAt(
+	eventTypes: readonly WebhookEventType[],
+): Promise<Date | null> {
+	const row = await prisma.emailEvent.findFirst({
+		where: { eventType: { in: [...eventTypes] }, resendId: { not: null } },
+		orderBy: { createdAt: 'desc' },
+		select: { createdAt: true },
+	});
+	return row?.createdAt ?? null;
+}
