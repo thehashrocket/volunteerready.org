@@ -22,6 +22,7 @@
 		"script:geocode-backfill": "tsx scripts/geocode-backfill.ts",
 		"check:email-collisions": "tsx scripts/check-email-collisions.ts",
 		"import:roster": "tsx scripts/import-roster.ts",
+		"import:outreach": "tsx scripts/import-outreach.ts",
 		"fixture:email-collisions": "tsx scripts/seed-email-collision-fixture.ts",
 		"reencrypt-tokens": "tsx scripts/reencrypt-tokens.ts",
 		"credentials:reset-notice": "tsx scripts/reset-credential-expiry-notice.ts",

@@ -174,7 +174,7 @@ Hermes keeps sending until the app has sent one batch cleanly. Then sending swit
 4. **First live batch.** One small batch of approved first touches goes out from the app. Check the Resend IDs and the feed.
 5. **Cutover.** Turn off Hermes's send and follow-up jobs, its volunteerready.org reply polling and forwarding, and its `email.received` webhook in Resend. Turn on the app's forwarding. Hermes keeps discovery, reply classification and AI Brain logging through the API. The CSVs are archived, not deleted.
 
-Follow-ups Hermes already scheduled import into one `IMPORT`-source batch per track, approved by the import run, so the sender can carry them on under the same gates.
+Sent history imports into one `IMPORT`-source batch per track, status `SENT`, which never sends. Follow-ups Hermes has scheduled but not sent are not imported: Hermes drains them before cutover (decided Dec 9; 20 youth FU1s, the last due around Dec 21), so every email the app sends was approved in the app. The import report counts them.
 
 The food-bank pause carries over: the food-bank track starts with new batches disabled, and follow-ups only.
 
