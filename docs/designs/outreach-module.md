@@ -218,6 +218,8 @@ Sent history imports into one `IMPORT`-source batch per track, status `SENT`, wh
 
 The food-bank pause carries over: the food-bank track starts with new batches disabled, and follow-ups only.
 
+The step-by-step version, with checks and rollbacks, is `docs/outreach-cutover.md` (PR 7). A dry run records its plan (`WOULD_SEND`/`WOULD_SKIP` in the run's gate results, shown on the Outreach page), which is what the shadow run compares with Hermes.
+
 ## Follow-ups and the send window
 
 The approval window applies to first touches only. FU1 and FU2 go out days later, after the window has closed and the batch is `SENT`, so they can't depend on either. They run under the batch's original approval (the hash covers their copy) and are scheduled for their due date at the same Pacific time of day the T1 window opened (`followUpScheduledFor()`). The sender's approval gate checks the hash, not the batch status: a batch that is `APPROVED`, `SENDING` or `SENT` with a matching hash may send its due follow-ups, and `REJECTED`, `HELD` or `PENDING_APPROVAL` may not.

@@ -106,30 +106,33 @@ function Dashboard() {
 				) : (
 					<ul className="divide-y text-sm">
 						{d.sendRuns.map((r) => (
-							<li
-								key={r.id}
-								className="flex flex-wrap items-center justify-between gap-2 py-2"
-							>
-								<span className="font-mono tabular-nums">
-									{pacificDateTime(r.startedAt)}
-								</span>
-								<span>
-									<Badge
-										variant={
-											r.outcome === 'COMPLETED'
-												? 'success'
-												: r.outcome === 'RUNNING'
-													? 'info'
-													: 'warning'
-										}
-									>
-										{r.outcome.toLowerCase()}
-									</Badge>{' '}
-									<span className="font-mono tabular-nums text-muted-foreground">
-										{r.sentCount} sent · {r.skippedCount} skipped ·{' '}
-										{r.failedCount} failed
+							<li key={r.id} className="space-y-1 py-2">
+								<div className="flex flex-wrap items-center justify-between gap-2">
+									<span className="font-mono tabular-nums">
+										{pacificDateTime(r.startedAt)}
+										{r.gates.some((g) => g.gate === 'KILL_SWITCH' && !g.ok)
+											? ' · dry run'
+											: ''}
 									</span>
-								</span>
+									<span>
+										<Badge
+											variant={
+												r.outcome === 'COMPLETED'
+													? 'success'
+													: r.outcome === 'RUNNING'
+														? 'info'
+														: 'warning'
+											}
+										>
+											{r.outcome.toLowerCase()}
+										</Badge>{' '}
+										<span className="font-mono tabular-nums text-muted-foreground">
+											{r.sentCount} sent · {r.skippedCount} skipped ·{' '}
+											{r.failedCount} failed
+										</span>
+									</span>
+								</div>
+								<RunGates gates={r.gates} />
 							</li>
 						))}
 					</ul>
@@ -263,6 +266,14 @@ function InboundList() {
 								? CLASSIFICATION_LABEL[r.classification]
 								: 'Unclassified'}
 						</Badge>
+						{r.forwardedAt ? (
+							<Badge
+								variant="neutral"
+								title={`Forwarded ${pacificDateTime(r.forwardedAt)}`}
+							>
+								Forwarded
+							</Badge>
+						) : null}
 					</span>
 				</li>
 			))}
@@ -353,5 +364,38 @@ function ComplaintAlert({ complaints }: { complaints: Complaint[] }) {
 				))}
 			</ul>
 		</Card>
+	);
+}
+
+/**
+ * A run's gate results. A dry run lists what it would send and skip, which
+ * is what the shadow run is compared against Hermes with.
+ */
+function RunGates({
+	gates,
+}: {
+	gates: { gate: string; ok: boolean; detail?: string }[];
+}) {
+	// The kill switch is the "dry run" label on the row already.
+	const shown = gates.filter((g) => g.detail && g.gate !== 'KILL_SWITCH');
+	if (shown.length === 0) return null;
+	return (
+		<details className="text-xs">
+			<summary className="cursor-pointer text-muted-foreground">
+				Gates and plan
+			</summary>
+			<dl className="mt-2 space-y-2">
+				{shown.map((g) => (
+					<div key={g.gate}>
+						<dt className="font-medium">
+							{g.gate} {g.ok ? '' : '(stopped)'}
+						</dt>
+						<dd className="whitespace-pre-wrap break-all font-mono text-muted-foreground">
+							{g.detail}
+						</dd>
+					</div>
+				))}
+			</dl>
+		</details>
 	);
 }

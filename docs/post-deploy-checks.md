@@ -857,3 +857,31 @@ run, every gate's failure path (hash mismatch, expired window, stuck
 `SENDING`, failed send, reply, out-of-office, unsubscribe, complaint brake
 and its acknowledgement) and follow-up dating.
 
+## Outreach cutover (PR 7, #329)
+
+The steps themselves are in `docs/outreach-cutover.md`. Two claims only hold
+once real mail moves.
+
+### 1. The first live send
+
+After `OUTREACH_SENDING_ENABLED=true` and the first run inside the batch's
+window: the run row shows `sent` equal to the batch's first touches and no
+failures, every message has a `resendId`, and `GET /api/resend/events` shows
+each one `delivered`. A message `HELD` with `SEND_FAILED` carries Resend's
+error in `lastError`; nothing retries it.
+
+### 2. The first forwarded reply
+
+After cutover step 3 (`OUTREACH_FORWARD_ENABLED=true`, Hermes's webhook off),
+reply to an outreach email from an outside address. Within a minute it shows
+under **Outreach → Replies** with a **Forwarded** badge, and reaches
+`OUTREACH_FORWARD_TO` exactly once. Twice means Hermes is still forwarding;
+never means the forward failed, which the hourly backstop retries (look for
+`forwardsRetried` in the `outreach-inbound` `CronJobRun` row).
+
+### What is already covered automatically — do not re-check by hand
+
+The dry-run plan, the gates and the forward flag are covered by
+`outreachSenderService.integration.test.ts` and
+`outreachInboundService.integration.test.ts`.
+

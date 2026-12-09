@@ -234,6 +234,9 @@ describe('runOutreachSend', () => {
 		});
 		expect(summary).toMatchObject({ dryRun: true, wouldSend: 1, sent: 0 });
 		expect(sends).toEqual([]);
+		// The plan names each message, for comparing with Hermes.
+		const plan = summary.gates.find((g) => g.gate === 'WOULD_SEND');
+		expect(plan?.detail?.startsWith(`T1 info@delta.${DOMAIN} (`)).toBe(true);
 		expect((await messagesOf(prospectIds[0])).T1.status).toBe('APPROVED');
 		const row = await prisma.outreachSendRun.findUniqueOrThrow({
 			where: { id: summary.runId },

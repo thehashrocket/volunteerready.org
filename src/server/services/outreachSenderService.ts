@@ -16,12 +16,16 @@ import {
 	messageSkipReason,
 	missingSenderConfig,
 	nextTouch,
+	planDetail,
+	planLine,
 	type RunGateResult,
 	type SenderConfig,
 	STUCK_SENDING_MINUTES,
 	senderConfigFrom,
 	t1WindowState,
 	touchesFrom,
+	WOULD_SEND_GATE,
+	WOULD_SKIP_GATE,
 } from '@/server/domain/outreach-sender';
 import { sendOutreachSenderAlert } from '@/server/lib/admin-alerts';
 import {
@@ -136,6 +140,9 @@ export async function runOutreachSend(
 		gates,
 	};
 	const alerts: string[] = [];
+	// A dry run's plan, for comparing the shadow run with Hermes.
+	const wouldSend: string[] = [];
+	const wouldSkip: string[] = [];
 
 	const finish = async (outcome: SendRunSummary['outcome'], error?: string) => {
 		summary.outcome = outcome;
@@ -296,7 +303,16 @@ export async function runOutreachSend(
 						});
 			if (reason) {
 				summary.skipped += 1;
-				if (!dryRun) {
+				if (dryRun) {
+					wouldSkip.push(
+						planLine({
+							touch: m.touch,
+							toEmail: m.toEmail,
+							messageId: m.id,
+							reason,
+						}),
+					);
+				} else {
 					await skipMessageAndLater({
 						batchId: m.batch.id,
 						prospectId: m.prospect.id,
@@ -312,6 +328,9 @@ export async function runOutreachSend(
 			// the first T1 this run counts as the org's earlier T1 for the second.
 			if (m.touch === 'T1') orgsWithT1.add(m.prospect.orgKey);
 			if (dryRun) {
+				wouldSend.push(
+					planLine({ touch: m.touch, toEmail: m.toEmail, messageId: m.id }),
+				);
 				summary.wouldSend += 1;
 				remaining -= 1;
 				continue;
@@ -373,6 +392,20 @@ export async function runOutreachSend(
 			alerts.push(
 				`Batch ${id}: its send window closed with first touches unsent. They are held; approve a new window to send them.`,
 			);
+		}
+		if (dryRun) {
+			gates.push({
+				gate: WOULD_SEND_GATE,
+				ok: true,
+				detail: planDetail(wouldSend),
+			});
+			if (wouldSkip.length > 0) {
+				gates.push({
+					gate: WOULD_SKIP_GATE,
+					ok: true,
+					detail: planDetail(wouldSkip),
+				});
+			}
 		}
 		gates.push({
 			gate: 'MESSAGES',

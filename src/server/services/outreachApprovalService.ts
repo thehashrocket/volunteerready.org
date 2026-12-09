@@ -21,6 +21,7 @@ import {
 	defaultSendWindow,
 	pacificDayBounds,
 } from '@/server/domain/outreach-schedule';
+import { parseGateResults } from '@/server/domain/outreach-sender';
 import {
 	approveBatch as approveBatchRow,
 	BatchChangedError,
@@ -116,7 +117,10 @@ export async function getOutreachDashboard(now: Date = new Date()) {
 		) as Partial<Record<OutreachBatchStatus, number>>,
 		sentToday,
 		deliveryProblems: problems,
-		sendRuns: runs,
+		sendRuns: runs.map(({ gateResults, ...run }) => ({
+			...run,
+			gates: parseGateResults(gateResults),
+		})),
 		// Every unacknowledged complaint, however old: this is the list the
 		// sender's brake reads, so the page must show all of it, not the last
 		// week's twenty delivery problems.

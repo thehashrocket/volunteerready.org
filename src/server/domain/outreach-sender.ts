@@ -234,6 +234,45 @@ export type RunGateResult = {
 	detail?: string;
 };
 
+/**
+ * A dry run's plan, one line per message, so the shadow run can be compared
+ * with what Hermes sends the same day: `T1 info@example.org (msg id)`, with
+ * the skip reason after a dash for a message a gate stops.
+ */
+export const WOULD_SEND_GATE = 'WOULD_SEND';
+export const WOULD_SKIP_GATE = 'WOULD_SKIP';
+export const PLAN_LINES_MAX = 50;
+
+export function planLine(input: {
+	touch: OutreachTouch;
+	toEmail: string;
+	messageId: string;
+	reason?: string;
+}): string {
+	const base = `${input.touch} ${input.toEmail} (${input.messageId})`;
+	return input.reason ? `${base} — ${input.reason}` : base;
+}
+
+/** Join plan lines, saying how many were left out past the cap. */
+export function planDetail(lines: readonly string[]): string {
+	if (lines.length <= PLAN_LINES_MAX) return lines.join('\n');
+	return [
+		...lines.slice(0, PLAN_LINES_MAX),
+		`…and ${lines.length - PLAN_LINES_MAX} more`,
+	].join('\n');
+}
+
+/** `OutreachSendRun.gateResults` as stored JSON, read back defensively. */
+export function parseGateResults(value: unknown): RunGateResult[] {
+	if (!Array.isArray(value)) return [];
+	return value.flatMap((g) => {
+		if (!g || typeof g !== 'object') return [];
+		const { gate, ok, detail } = g as Record<string, unknown>;
+		if (typeof gate !== 'string' || typeof ok !== 'boolean') return [];
+		return [typeof detail === 'string' ? { gate, ok, detail } : { gate, ok }];
+	});
+}
+
 const TOUCH_ORDER: readonly OutreachTouch[] = ['T1', 'FU1', 'FU2'];
 
 /** `touch` and every touch after it. */
