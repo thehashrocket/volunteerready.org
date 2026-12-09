@@ -70,9 +70,9 @@ export function missingSenderConfig(config: SenderConfig): string[] {
 	return missing;
 }
 
-/** Weekdays, 8:00 AM to 5:00 PM Pacific. */
+/** Weekdays, 8:00 AM to 4:00 PM Pacific (the last run starts at 3:45). */
 export const SEND_FIRST_HOUR = 8;
-export const SEND_END_HOUR = 17;
+export const SEND_END_HOUR = 16;
 
 /**
  * Whether `now` is inside send hours. The cron fires on a UTC schedule wide

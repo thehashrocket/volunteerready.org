@@ -847,7 +847,7 @@ and an `OUTREACH_UNSUBSCRIBED` audit row. A 503 means
 ### 3. The cron runs inside send hours only
 
 On a weekday, the `outreach-send` rows in `CronJobRun` should appear every 15
-minutes, and runs before 8 AM or after 5 PM Pacific should show the
+minutes, and runs before 8 AM or at or after 4 PM Pacific should show the
 `SEND_HOURS` gate false and nothing sent.
 
 ### What is already covered automatically — do not re-check by hand

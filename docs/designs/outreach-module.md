@@ -149,7 +149,7 @@ Deliverability: the app's transactional mail and cold outreach shouldn't share a
 
 As built in PR 6:
 
-- **Schedule.** The cron fires every 15 minutes across the UTC hours that cover both PST and PDT (`*/15 0,15-23 * * *`); the run's own send-hours gate (weekdays, 8:00 to 16:59 Pacific) decides. Outside those hours a run records itself and stops, without an alert.
+- **Schedule.** The cron fires every 15 minutes across the UTC hours that cover both PST and PDT (`*/15 15-23 * * *`); the run's own send-hours gate (weekdays, 8:00 AM up to 4:00 PM Pacific, so the last run starts at 3:45) decides. Outside those hours a run records itself and stops, without an alert.
 - **Run gates, in order.** Kill switch (off = dry run: every gate runs, nothing is written except the `OutreachSendRun` row, which records what would have gone), config (sending on with `OUTREACH_FROM_EMAIL`, `OUTREACH_REPLY_TO` or `OUTREACH_UNSUBSCRIBE_SECRET` unset blocks and alerts), send hours, complaint brake, daily cap.
 - **Complaint brake.** Each run turns `COMPLAINED` webhook events on outreach messages into `COMPLAINT` suppressions (once per Resend id), then refuses to send while any is unacknowledged. It alerts when the brake first engages or a new complaint arrives, not every 15 minutes. The approval page's dashboard lists every unacknowledged complaint with an Acknowledge button; acknowledging releases the brake but the suppression stays.
 - **Window.** A T1 before its window waits. A T1 at or past its window's end holds the whole batch (`WINDOW_EXPIRED`) with an alert, because re-approving with a new window re-dates every unsent T1; its follow-ups wait with it.

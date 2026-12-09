@@ -45,11 +45,11 @@ describe('senderConfigFrom', () => {
 
 describe('inSendHours', () => {
 	// 2026-12-09 is a Wednesday; PST is UTC-8.
-	it('opens at 8:00 and closes at 17:00 Pacific on weekdays', () => {
+	it('opens at 8:00 and closes at 16:00 Pacific on weekdays', () => {
 		expect(inSendHours(new Date('2026-12-09T15:59:00Z'))).toBe(false);
 		expect(inSendHours(new Date('2026-12-09T16:00:00Z'))).toBe(true);
-		expect(inSendHours(new Date('2026-12-10T00:59:00Z'))).toBe(true);
-		expect(inSendHours(new Date('2026-12-10T01:00:00Z'))).toBe(false);
+		expect(inSendHours(new Date('2026-12-09T23:59:00Z'))).toBe(true);
+		expect(inSendHours(new Date('2026-12-10T00:00:00Z'))).toBe(false);
 	});
 
 	it('follows daylight time (PDT is UTC-7)', () => {
