@@ -1,4 +1,11 @@
-import { BookOpen, Building2, CreditCard, FileText, Users } from 'lucide-react';
+import {
+	BookOpen,
+	Building2,
+	CreditCard,
+	FileText,
+	Mail,
+	Users,
+} from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getServerSession } from 'next-auth';
@@ -41,6 +48,13 @@ const TILES = [
 		description:
 			'Orgs with recent payment failures or delinquent subscriptions.',
 		icon: CreditCard,
+	},
+	{
+		href: '/app/admin/outreach',
+		title: 'Outreach',
+		description:
+			"Review and approve the agent's outreach batches. Replies, bounces and send runs.",
+		icon: Mail,
 	},
 ];
 

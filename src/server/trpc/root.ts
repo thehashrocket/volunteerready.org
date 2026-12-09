@@ -21,6 +21,7 @@ import { notificationsRouter } from '@/server/trpc/routers/notifications';
 import { onboardingRouter } from '@/server/trpc/routers/onboarding';
 import { opportunitiesRouter } from '@/server/trpc/routers/opportunities';
 import { orgRouter } from '@/server/trpc/routers/org';
+import { outreachRouter } from '@/server/trpc/routers/outreach';
 import { platformAdminRouter } from '@/server/trpc/routers/platformAdmin';
 import { platformCatalogRouter } from '@/server/trpc/routers/platformCatalog';
 import { profileRouter } from '@/server/trpc/routers/profile';
@@ -56,6 +57,7 @@ export const appRouter = createTRPCRouter({
 	onboarding: onboardingRouter,
 	opportunities: opportunitiesRouter,
 	org: orgRouter,
+	outreach: outreachRouter,
 	platformAdmin: platformAdminRouter,
 	platformCatalog: platformCatalogRouter,
 	profile: profileRouter,
