@@ -28,8 +28,10 @@ app's webhook (`https://www.volunteerready.org/api/resend/webhook`). Leave
 Hermes's own `email.received` webhook on: both now see replies, only Hermes
 forwards them.
 
-**Let Hermes propose through the app.** Point Hermes's batch step at
-`POST /api/outreach/batches` with `OUTREACH_AGENT_TOKEN`. Its batches land in
+**Let Hermes propose through the app.** Give Hermes
+`docs/hermes-agent-api.md` (its instructions for the agent API, ready to
+paste) and `OUTREACH_AGENT_TOKEN`. From then on it drafts new first touches
+as app batches and sends none itself. Its batches land in
 **Admin → Outreach → Needs review**. Approve one with a window today.
 
 **Compare, same day:**
