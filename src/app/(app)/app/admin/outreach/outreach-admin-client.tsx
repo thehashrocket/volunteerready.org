@@ -1,0 +1,290 @@
+'use client';
+
+import { Loader2 } from 'lucide-react';
+import Link from 'next/link';
+import { useState } from 'react';
+import {
+	QueryErrorCard,
+	safeErrorMessage,
+} from '@/components/app/query-error-card';
+import { PageHeader } from '@/components/page-header';
+import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { trpc } from '@/lib/trpc/client';
+import {
+	BATCH_STATUS_LABEL,
+	BATCH_STATUS_VARIANT,
+	CLASSIFICATION_LABEL,
+	pacificDateTime,
+	TRACK_LABEL,
+} from './outreach-labels';
+
+const TABS = {
+	review: { label: 'Needs review', statuses: ['PENDING_APPROVAL', 'HELD'] },
+	scheduled: { label: 'Approved', statuses: ['APPROVED', 'SENDING'] },
+	history: { label: 'History', statuses: ['SENT', 'REJECTED'] },
+} as const;
+type TabKey = keyof typeof TABS | 'replies';
+
+export function OutreachAdminClient() {
+	const [tab, setTab] = useState<TabKey>('review');
+	return (
+		<div className="mx-auto max-w-5xl space-y-6 p-6">
+			<PageHeader
+				title="Outreach"
+				description="Batches the agent drafted, waiting for a person. Nothing sends without an approval here."
+			/>
+			<Dashboard />
+			<Tabs value={tab} onValueChange={(v) => setTab(v as TabKey)}>
+				<TabsList>
+					{Object.entries(TABS).map(([key, t]) => (
+						<TabsTrigger key={key} value={key}>
+							{t.label}
+						</TabsTrigger>
+					))}
+					<TabsTrigger value="replies">Replies</TabsTrigger>
+				</TabsList>
+				{Object.entries(TABS).map(([key, t]) => (
+					<TabsContent key={key} value={key}>
+						{tab === key ? <BatchList statuses={[...t.statuses]} /> : null}
+					</TabsContent>
+				))}
+				<TabsContent value="replies">
+					{tab === 'replies' ? <InboundList /> : null}
+				</TabsContent>
+			</Tabs>
+		</div>
+	);
+}
+
+function Dashboard() {
+	const query = trpc.outreach.dashboard.useQuery();
+	if (query.isLoading) return <Loading />;
+	if (query.error) {
+		return (
+			<QueryErrorCard
+				title="Couldn't load the outreach summary"
+				message={safeErrorMessage(query.error)}
+				onRetry={() => query.refetch()}
+				isRetrying={query.isFetching}
+			/>
+		);
+	}
+	const d = query.data;
+	if (!d) return null;
+	const unacked = d.deliveryProblems.filter(
+		(p) => p.reason === 'COMPLAINT' && !p.acknowledgedAt,
+	);
+	return (
+		<div className="space-y-4">
+			{unacked.length > 0 ? (
+				<Card role="alert" className="border-destructive/40 p-4 text-sm">
+					<strong>
+						{unacked.length} unacknowledged complaint
+						{unacked.length === 1 ? '' : 's'}.
+					</strong>{' '}
+					The sender stops all outreach until each is acknowledged.
+				</Card>
+			) : null}
+			<dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+				<Stat
+					label="Needs review"
+					value={
+						(d.batchCounts.PENDING_APPROVAL ?? 0) + (d.batchCounts.HELD ?? 0)
+					}
+				/>
+				<Stat
+					label="Approved"
+					value={(d.batchCounts.APPROVED ?? 0) + (d.batchCounts.SENDING ?? 0)}
+				/>
+				<Stat label="Sent today" value={`${d.sentToday} / ${d.dailyCap}`} />
+				<Stat
+					label="Bounces + complaints, 7 days"
+					value={d.deliveryProblems.length}
+				/>
+			</dl>
+			<Card className="gap-2 p-4">
+				<h2 className="text-sm font-semibold">Last send runs</h2>
+				{d.sendRuns.length === 0 ? (
+					<p className="text-sm text-muted-foreground">
+						The sender hasn't run yet.
+					</p>
+				) : (
+					<ul className="divide-y text-sm">
+						{d.sendRuns.map((r) => (
+							<li
+								key={r.id}
+								className="flex flex-wrap items-center justify-between gap-2 py-2"
+							>
+								<span className="font-mono tabular-nums">
+									{pacificDateTime(r.startedAt)}
+								</span>
+								<span>
+									<Badge
+										variant={
+											r.outcome === 'COMPLETED'
+												? 'success'
+												: r.outcome === 'RUNNING'
+													? 'info'
+													: 'warning'
+										}
+									>
+										{r.outcome.toLowerCase()}
+									</Badge>{' '}
+									<span className="font-mono tabular-nums text-muted-foreground">
+										{r.sentCount} sent · {r.skippedCount} skipped ·{' '}
+										{r.failedCount} failed
+									</span>
+								</span>
+							</li>
+						))}
+					</ul>
+				)}
+			</Card>
+		</div>
+	);
+}
+
+function Stat({ label, value }: { label: string; value: number | string }) {
+	return (
+		<Card className="gap-1 p-4">
+			<dt className="text-xs text-muted-foreground">{label}</dt>
+			<dd className="font-mono text-2xl tabular-nums">{value}</dd>
+		</Card>
+	);
+}
+
+function BatchList({
+	statuses,
+}: {
+	statuses: (typeof TABS)[keyof typeof TABS]['statuses'][number][];
+}) {
+	const query = trpc.outreach.batches.useQuery({ statuses });
+	if (query.isLoading) return <Loading />;
+	if (query.error) {
+		return (
+			<QueryErrorCard
+				title="Couldn't load batches"
+				message={safeErrorMessage(query.error)}
+				onRetry={() => query.refetch()}
+				isRetrying={query.isFetching}
+			/>
+		);
+	}
+	const batches = query.data ?? [];
+	if (batches.length === 0) {
+		return (
+			<p className="py-8 text-center text-sm text-muted-foreground">
+				Nothing here.
+			</p>
+		);
+	}
+	return (
+		<ul className="divide-y rounded-lg border">
+			{batches.map((b) => (
+				<li key={b.id}>
+					<Link
+						href={`/app/admin/outreach/${b.id}`}
+						className="flex flex-wrap items-center justify-between gap-3 p-4 hover:bg-muted/50"
+					>
+						<span className="min-w-0">
+							<span className="font-medium">{TRACK_LABEL[b.track]}</span>{' '}
+							<span className="text-sm text-muted-foreground">
+								· {b._count.messages} emails · drafted{' '}
+								{pacificDateTime(b.createdAt)}
+							</span>
+							{b.heldReason ? (
+								<span className="block text-sm text-muted-foreground">
+									Held: {b.heldReason}
+								</span>
+							) : null}
+							{b.status === 'REJECTED' && b.reviewNote ? (
+								<span className="block text-sm text-muted-foreground">
+									Rejected: {b.reviewNote}
+								</span>
+							) : null}
+						</span>
+						<span className="flex items-center gap-2">
+							{b.windowStart ? (
+								<span className="font-mono text-sm tabular-nums text-muted-foreground">
+									{pacificDateTime(b.windowStart)}
+								</span>
+							) : null}
+							<Badge variant={BATCH_STATUS_VARIANT[b.status]}>
+								{BATCH_STATUS_LABEL[b.status]}
+							</Badge>
+						</span>
+					</Link>
+				</li>
+			))}
+		</ul>
+	);
+}
+
+function InboundList() {
+	const query = trpc.outreach.inbound.useQuery();
+	if (query.isLoading) return <Loading />;
+	if (query.error) {
+		return (
+			<QueryErrorCard
+				title="Couldn't load replies"
+				message={safeErrorMessage(query.error)}
+				onRetry={() => query.refetch()}
+				isRetrying={query.isFetching}
+			/>
+		);
+	}
+	const rows = query.data ?? [];
+	if (rows.length === 0) {
+		return (
+			<p className="py-8 text-center text-sm text-muted-foreground">
+				No replies yet.
+			</p>
+		);
+	}
+	return (
+		<ul className="divide-y rounded-lg border">
+			{rows.map((r) => (
+				<li
+					key={r.id}
+					className="flex flex-wrap items-start justify-between gap-3 p-4 text-sm"
+				>
+					<span className="min-w-0">
+						<span className="block font-medium break-words">
+							{r.subject || '(no subject)'}
+						</span>
+						<span className="block text-muted-foreground break-all">
+							{r.fromEmail}
+							{r.prospect
+								? ` · ${r.prospect.orgName}`
+								: ' · no matching prospect'}
+						</span>
+					</span>
+					<span className="flex items-center gap-2">
+						<span className="font-mono tabular-nums text-muted-foreground">
+							{pacificDateTime(r.receivedAt)}
+						</span>
+						<Badge variant={r.classification ? 'neutral' : 'pending'}>
+							{r.classification
+								? CLASSIFICATION_LABEL[r.classification]
+								: 'Unclassified'}
+						</Badge>
+					</span>
+				</li>
+			))}
+		</ul>
+	);
+}
+
+function Loading() {
+	return (
+		<div
+			className="flex justify-center py-8"
+			role="status"
+			aria-label="Loading"
+		>
+			<Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+		</div>
+	);
+}

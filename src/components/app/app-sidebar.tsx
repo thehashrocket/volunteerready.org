@@ -10,6 +10,7 @@ import {
 	CreditCard,
 	FileText,
 	LayoutDashboard,
+	Mail,
 	QrCode,
 	Search,
 	Settings,
@@ -150,6 +151,7 @@ const PLATFORM_ADMIN_NAV: NavItem[] = [
 	},
 	{ label: 'Users', href: '/app/admin/platform/users', icon: Users },
 	{ label: 'Audit log', href: '/app/admin/platform/audit', icon: FileText },
+	{ label: 'Outreach', href: '/app/admin/outreach', icon: Mail },
 ];
 
 export function AppSidebar({
