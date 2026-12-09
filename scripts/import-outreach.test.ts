@@ -12,7 +12,12 @@ import {
 	REAL_TRACKER_HEADER,
 	trackerRow,
 } from '@/test/outreach-import-fixtures';
-import { formatReport, loadImportInput, parseArgs } from './import-outreach';
+import {
+	formatReport,
+	loadImportInput,
+	outreachSchemaProblem,
+	parseArgs,
+} from './import-outreach';
 import { ArgError } from './import-roster';
 
 describe('parseArgs', () => {
@@ -132,5 +137,40 @@ describe('formatReport', () => {
 			'Follow-ups still scheduled in Hermes (not imported):  0',
 		);
 		expect(report).toContain('Errors: 0');
+	});
+});
+
+describe('outreachSchemaProblem', () => {
+	it('names a stale generated client, the crash Jason hit on the first write', async () => {
+		// What a client generated before the outreach schema looks like.
+		expect(await outreachSchemaProblem({ user: {} })).toMatch(/pnpm install/);
+	});
+
+	it('names a database without the outreach migration', async () => {
+		const missing = Object.assign(
+			new Error(
+				'The table `public.OutreachProspect` does not exist in the current database.',
+			),
+			{ code: 'P2021' },
+		);
+		const client = {
+			outreachProspect: { findFirst: async () => Promise.reject(missing) },
+		};
+		expect(await outreachSchemaProblem(client)).toMatch(/migrate status/);
+	});
+
+	it('passes a ready database, and rethrows anything else', async () => {
+		expect(
+			await outreachSchemaProblem({
+				outreachProspect: { findFirst: async () => null },
+			}),
+		).toBeNull();
+		const down = {
+			outreachProspect: {
+				findFirst: async () =>
+					Promise.reject(new Error('connect ECONNREFUSED')),
+			},
+		};
+		await expect(outreachSchemaProblem(down)).rejects.toThrow('ECONNREFUSED');
 	});
 });
