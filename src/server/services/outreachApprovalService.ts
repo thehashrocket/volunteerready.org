@@ -38,6 +38,10 @@ import {
 	rejectBatch as rejectBatchRow,
 	removeMessages,
 } from '@/server/repositories/outreachApprovalRepo';
+import {
+	acknowledgeComplaint as acknowledgeComplaintRow,
+	findUnacknowledgedComplaints,
+} from '@/server/repositories/outreachSenderRepo';
 
 /**
  * The outreach approval page (#326): a platform admin reviews the agent's
@@ -99,11 +103,12 @@ function approvalHashOf(batch: BatchDetailRow): string {
 export async function getOutreachDashboard(now: Date = new Date()) {
 	const today = pacificDayBounds(now);
 	const weekAgo = new Date(now.getTime() - 7 * 86_400_000);
-	const [counts, sentToday, problems, runs] = await Promise.all([
+	const [counts, sentToday, problems, runs, complaints] = await Promise.all([
 		countBatchesByStatus(),
 		countSentBetween(today.start, today.end),
 		listRecentDeliveryProblems(weekAgo, 20),
 		listRecentSendRuns(5),
+		findUnacknowledgedComplaints(),
 	]);
 	return {
 		batchCounts: Object.fromEntries(
@@ -112,8 +117,42 @@ export async function getOutreachDashboard(now: Date = new Date()) {
 		sentToday,
 		deliveryProblems: problems,
 		sendRuns: runs,
+		// Every unacknowledged complaint, however old: this is the list the
+		// sender's brake reads, so the page must show all of it, not the last
+		// week's twenty delivery problems.
+		unacknowledgedComplaints: complaints,
 		dailyCap: OUTREACH_DAILY_CAP,
 	};
+}
+
+/**
+ * Acknowledge a complaint (#328). The sender refuses to run while any
+ * complaint is unacknowledged; acknowledging is an admin saying they have
+ * looked at it. The suppression itself stays: that address and org are never
+ * mailed again either way.
+ */
+export async function acknowledgeOutreachComplaint(
+	input: { suppressionId: string },
+	actor: ApprovalActor,
+	now: Date = new Date(),
+) {
+	const done = await acknowledgeComplaintRow({
+		suppressionId: input.suppressionId,
+		userId: actor.userId,
+		now,
+		audit: {
+			actorId: actor.userId,
+			action: 'OUTREACH_COMPLAINT_ACKNOWLEDGED',
+			entityType: 'OutreachSuppression',
+			entityId: input.suppressionId,
+		},
+	});
+	if (!done) {
+		refuse(
+			'NOT_FOUND',
+			'That complaint is already acknowledged, or it no longer exists.',
+		);
+	}
 }
 
 export function listOutreachBatches(

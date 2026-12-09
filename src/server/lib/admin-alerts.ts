@@ -331,3 +331,25 @@ export async function sendUnknownStripePriceAlert(input: {
 	`;
 	await sendAdminAlert(subject, html, { isCritical: true });
 }
+
+// ---------------------------------------------------------------------------
+// Outreach sender
+// ---------------------------------------------------------------------------
+
+/**
+ * The outreach sender stopped something and a person has to look: a held
+ * batch, a complaint brake, a failed or stuck send. Critical, so a bounce
+ * suppression on an admin address can't swallow it.
+ */
+export async function sendOutreachSenderAlert(input: {
+	title: string;
+	lines: string[];
+}): Promise<void> {
+	const items = input.lines
+		.map((line) => `<li>${escapeHtml(line)}</li>`)
+		.join('');
+	const html = `<p>${escapeHtml(input.title)}</p><ul>${items}</ul><p>Review it on the outreach page: /app/admin/outreach</p>`;
+	await sendAdminAlert(`Outreach: ${sanitizeSubject(input.title)}`, html, {
+		isCritical: true,
+	});
+}

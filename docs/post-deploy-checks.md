@@ -822,3 +822,38 @@ in the last 48 hours means the list call isn't reaching the inbox.
 ignoring other domains, pausing before classification, never pausing a draft,
 the forward flag, and the backstop's retry. The route test covers signature
 refusal and the 500-on-fetch-failure retry path.
+
+## Outreach sender (PR 6, #328)
+
+Tests replace Resend with a fake, so three claims wait for production. Run
+the sender as a dry run first (`OUTREACH_SENDING_ENABLED` unset): each
+`OutreachSendRun` row's `gateResults` should show what it would have sent.
+
+### 1. Resend keeps our Message-ID
+
+After the first live send, open the message in Resend and compare its
+`Message-ID` header with the `messageIdHeader` stored on the `OutreachMessage`.
+They should match either way (the sender stores Resend's if it differs), but
+if Resend replaced ours, reply matching rests on the stored copy alone: note
+it in the design doc.
+
+### 2. One-click unsubscribe
+
+In Gmail, the first outreach email should show an Unsubscribe link next to
+the sender. Using it on a test address should add an `OPT_OUT` suppression
+and an `OUTREACH_UNSUBSCRIBED` audit row. A 503 means
+`OUTREACH_UNSUBSCRIBE_SECRET` is unset.
+
+### 3. The cron runs inside send hours only
+
+On a weekday, the `outreach-send` rows in `CronJobRun` should appear every 15
+minutes, and runs before 8 AM or after 5 PM Pacific should show the
+`SEND_HOURS` gate false and nothing sent.
+
+### What is already covered automatically — do not re-check by hand
+
+`outreachSenderService.integration.test.ts` covers overlapping runs, the dry
+run, every gate's failure path (hash mismatch, expired window, stuck
+`SENDING`, failed send, reply, out-of-office, unsubscribe, complaint brake
+and its acknowledgement) and follow-up dating.
+
