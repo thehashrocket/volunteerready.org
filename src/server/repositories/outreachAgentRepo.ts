@@ -344,12 +344,18 @@ export async function applyInboundClassification(input: {
 				status: 'HELD' as const,
 				skipReason: input.releaseFollowUps.pauseReason,
 			};
+			// A dated follow-up goes back to SCHEDULED. A T1 goes back to
+			// APPROVED even though approval dated it: the sender claims T1s
+			// from APPROVED, so a released T1 marked SCHEDULED would never send.
 			const scheduled = await tx.outreachMessage.updateMany({
-				where: { ...where, scheduledFor: { not: null } },
+				where: { ...where, touch: { not: 'T1' }, scheduledFor: { not: null } },
 				data: { status: 'SCHEDULED', skipReason: null },
 			});
 			const approved = await tx.outreachMessage.updateMany({
-				where: { ...where, scheduledFor: null },
+				where: {
+					...where,
+					OR: [{ touch: 'T1' }, { scheduledFor: null }],
+				},
 				data: { status: 'APPROVED', skipReason: null },
 			});
 			released = scheduled.count + approved.count;

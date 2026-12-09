@@ -25,6 +25,11 @@ vi.mock('@/server/repositories/prisma', () => ({
 	},
 }));
 
+const mockIngest = vi.fn();
+vi.mock('@/server/services/outreachInboundService', () => ({
+	ingestReceivedEmail: (...args: unknown[]) => mockIngest(...args),
+}));
+
 import { POST } from '@/app/api/resend/webhook/route';
 
 // ---------------------------------------------------------------------------
@@ -340,5 +345,67 @@ describe('Resend webhook handler', () => {
 
 		expect(res.status).toBe(500);
 		consoleError.mockRestore();
+	});
+
+	// -- Inbound mail (#327) ----------------------------------------------------
+
+	describe('email.received', () => {
+		it('hands the receiving id to the intake and records nothing itself', async () => {
+			mockIngest.mockResolvedValueOnce({
+				status: 'stored',
+				inboundId: 'in-1',
+				matched: true,
+				paused: 2,
+				forwarded: false,
+			});
+			const res = await POST(
+				signedRequest({
+					type: 'email.received',
+					data: { email_id: 'rcv-1', to: ['hello@volunteerready.org'] },
+				}),
+			);
+			expect(res.status).toBe(200);
+			expect(await res.json()).toEqual({ received: true });
+			expect(mockIngest).toHaveBeenCalledWith('rcv-1');
+			expect(mockCreate).not.toHaveBeenCalled();
+		});
+
+		it('answers 200 skipped for a duplicate or ignored message', async () => {
+			mockIngest.mockResolvedValueOnce({ status: 'ignored' });
+			const res = await POST(
+				signedRequest({ type: 'email.received', data: { email_id: 'rcv-2' } }),
+			);
+			expect(res.status).toBe(200);
+			expect(await res.json()).toEqual({ received: true, skipped: true });
+		});
+
+		it('refuses an unsigned email.received without fetching anything', async () => {
+			const raw = Buffer.from(
+				JSON.stringify({ type: 'email.received', data: { email_id: 'rcv-3' } }),
+			);
+			const res = await POST(postRaw(raw, {}));
+			expect(res.status).toBe(400);
+			expect(mockIngest).not.toHaveBeenCalled();
+		});
+
+		it('returns 400 when the event names no message', async () => {
+			const res = await POST(
+				signedRequest({ type: 'email.received', data: {} }),
+			);
+			expect(res.status).toBe(400);
+			expect(mockIngest).not.toHaveBeenCalled();
+		});
+
+		it('returns 500 when the fetch fails, so Svix retries', async () => {
+			const consoleError = vi
+				.spyOn(console, 'error')
+				.mockImplementation(() => {});
+			mockIngest.mockRejectedValueOnce(new Error('resend down'));
+			const res = await POST(
+				signedRequest({ type: 'email.received', data: { email_id: 'rcv-4' } }),
+			);
+			expect(res.status).toBe(500);
+			consoleError.mockRestore();
+		});
 	});
 });

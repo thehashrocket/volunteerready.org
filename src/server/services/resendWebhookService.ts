@@ -1,4 +1,5 @@
 import { normalizeEmail } from '@/server/domain/org-volunteer';
+import { RECEIVED_EVENT_TYPE } from '@/server/domain/outreach-inbound';
 import {
 	MAX_REENABLE_CAP,
 	OUTREACH_FEED_EVENT_TYPES,
@@ -16,6 +17,7 @@ import {
 	recordBounce,
 	recordComplaint,
 } from '@/server/repositories/emailEventRepo';
+import { ingestReceivedEmail } from './outreachInboundService';
 
 /** Signature failed or the body is unusable. Caller answers 4xx. */
 export class ResendWebhookAuthError extends Error {}
@@ -51,6 +53,20 @@ export async function handleResendWebhook(
 
 	const payload = parseResendPayload(rawBody);
 	if (!payload) throw new ResendWebhookPayloadError('invalid payload');
+
+	// Inbound mail (#327): the event only names the message, so the intake
+	// fetches it. A Resend or database failure throws, the route answers 5xx,
+	// and Svix retries; the intake is idempotent on the receiving id.
+	if (payload.type === RECEIVED_EVENT_TYPE) {
+		const receivingId = payload.data.email_id;
+		if (typeof receivingId !== 'string' || !receivingId) {
+			throw new ResendWebhookPayloadError('email.received without email_id');
+		}
+		const outcome = await ingestReceivedEmail(receivingId);
+		return outcome.status === 'stored'
+			? { skipped: false, recorded: 1 }
+			: { skipped: true, recorded: 0 };
+	}
 
 	const eventType = RESEND_EVENT_TYPE_MAP[payload.type];
 	if (!eventType) return { skipped: true, recorded: 0 };

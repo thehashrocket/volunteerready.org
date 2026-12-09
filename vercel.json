@@ -30,6 +30,10 @@
 			"schedule": "0 8 * * 1"
 		},
 		{
+			"path": "/api/cron/outreach-inbound",
+			"schedule": "20 * * * *"
+		},
+		{
 			"path": "/api/cron/advisory-scan-heartbeat",
 			"schedule": "0 14 * * *"
 		}

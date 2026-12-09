@@ -793,3 +793,32 @@ URLs, a secret referrer is masked, the inline rules equal `isSecretUrl` and
 `scrubSecrets`, Accept resends one `page_view` per page (also with storage
 blocked), and Vercel's `beforeSend` drops token pages. None of them can see
 what gtag.js or Vercel's script finally sends.
+
+## Outreach reply intake (PR 5, #327)
+
+Two claims depend on Resend's live receiving API, which tests replace with a
+fake: that the `email.received` payload names the message by `data.email_id`,
+and that the list call returns the account's received mail. Check both once
+`email.received` is added to the app's Resend webhook (the shadow run). Leave
+`OUTREACH_FORWARD_ENABLED` off until cutover, while Hermes still forwards.
+
+### 1. A reply arrives through the webhook
+
+Send a plain email from an outside address to any volunteerready.org address.
+Within a minute it should appear under **Outreach → Replies**. If it doesn't,
+the Resend webhook log shows the app's response: 400 means the signature or
+payload was refused, 500 means the fetch failed (the Vercel logs carry
+`[resend-webhook] Processing error`).
+
+### 2. The hourly backstop lists received mail
+
+After the next :20 run, the `outreach-inbound` row in `CronJobRun` (or the
+Sentry monitor) shows `listed` above zero. `listed: 0` with a reply received
+in the last 48 hours means the list call isn't reaching the inbox.
+
+### What is already covered automatically — do not re-check by hand
+
+`outreachInboundService.integration.test.ts` covers dedupe across aliases,
+ignoring other domains, pausing before classification, never pausing a draft,
+the forward flag, and the backstop's retry. The route test covers signature
+refusal and the 500-on-fetch-failure retry path.
