@@ -8,6 +8,10 @@ import {
 	messageSkipReason,
 	missingSenderConfig,
 	nextTouch,
+	PLAN_LINES_MAX,
+	parseGateResults,
+	planDetail,
+	planLine,
 	senderConfigFrom,
 	t1WindowState,
 	touchesFrom,
@@ -208,5 +212,45 @@ describe('nextTouch and touchesFrom', () => {
 		expect(touchesFrom('T1')).toEqual(['T1', 'FU1', 'FU2']);
 		expect(touchesFrom('FU1')).toEqual(['FU1', 'FU2']);
 		expect(touchesFrom('FU2')).toEqual(['FU2']);
+	});
+});
+
+describe('dry-run plan', () => {
+	it('writes one readable line per message, with a skip reason', () => {
+		expect(planLine({ touch: 'T1', toEmail: 'a@b.org', messageId: 'm1' })).toBe(
+			'T1 a@b.org (m1)',
+		);
+		expect(
+			planLine({
+				touch: 'FU1',
+				toEmail: 'a@b.org',
+				messageId: 'm2',
+				reason: 'ORG_REPLIED',
+			}),
+		).toBe('FU1 a@b.org (m2) — ORG_REPLIED');
+	});
+
+	it('caps the list and says how many it left out', () => {
+		const lines = Array.from({ length: PLAN_LINES_MAX + 3 }, (_, i) => `l${i}`);
+		const detail = planDetail(lines).split('\n');
+		expect(detail).toHaveLength(PLAN_LINES_MAX + 1);
+		expect(detail.at(-1)).toBe('…and 3 more');
+		expect(planDetail(['a', 'b'])).toBe('a\nb');
+	});
+
+	it('reads stored gate results defensively', () => {
+		expect(parseGateResults(null)).toEqual([]);
+		expect(
+			parseGateResults([
+				{ gate: 'SEND_HOURS', ok: true },
+				{ gate: 'WOULD_SEND', ok: true, detail: 'T1 a@b.org (m1)' },
+				{ gate: 3, ok: true },
+				'junk',
+				{ gate: 'CAP', ok: 'yes' },
+			]),
+		).toEqual([
+			{ gate: 'SEND_HOURS', ok: true },
+			{ gate: 'WOULD_SEND', ok: true, detail: 'T1 a@b.org (m1)' },
+		]);
 	});
 });
