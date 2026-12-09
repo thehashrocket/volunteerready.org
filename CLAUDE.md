@@ -319,6 +319,7 @@ In QA mode, flag any code that doesn't match DESIGN.md.
 - `docs/designs/dedupe-volunteer-apply.md` — Duplicate application prevention design doc (partial unique index, applied badges, status emails)
 - `docs/designs/banned-grid-patterns.md` — Banned grid patterns design doc (homepage `pillars`/`differentiators` → `EditorialList`, `/for` audience index → `/locations`-style link rows)
 - `docs/designs/staff-created-volunteers.md` — Staff-created volunteer roster design doc (`OrgVolunteer` join table, shadow users + `AccountState`, email canonicalization, and the `requireOrgVolunteerRelationship()` org↔volunteer guard in section 5 / T7)
+- `docs/designs/outreach-module.md` — Outreach module plan (cold-outreach sending, approvals and replies moving from Hermes into the app; seven-PR build order)
 - `docs/designs/geo-landing-pages.md` — Geo landing pages design doc (`src/lib/locations.ts` schema, `LocationHero`, lead capture, per-location OG). Its motion spec item 1 is struck through: the hero screenshot must NOT be wrapped in `FadeInOnScroll`
 - `docs/designs/privacy-terms-compliance.md` — Privacy/terms page design doc (required sections, third-party table, cookie banner). The live version history is the `versionHistory` array in `src/app/(public)/privacy/page.tsx`, not this doc
 - `docs/TODOS.md` - todos for the current project
