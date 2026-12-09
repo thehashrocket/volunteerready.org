@@ -160,9 +160,21 @@ export async function upsertImportedInbound(
 				...(i.rfcMessageId ? [{ rfcMessageId: i.rfcMessageId }] : []),
 			],
 		},
-		select: { id: true },
+		select: { id: true, prospectId: true },
 	});
-	if (existing) return 'existing';
+	if (existing) {
+		// A row an earlier run stored unmatched picks up a match found since
+		// (the matcher learned the contact mailbox's domain). Never re-points a
+		// matched row.
+		if (existing.prospectId === null && prospectId !== null) {
+			await prisma.outreachInboundMessage.update({
+				where: { id: existing.id },
+				data: { prospectId },
+			});
+			return 'updated';
+		}
+		return 'existing';
+	}
 	await prisma.outreachInboundMessage.create({
 		data: {
 			resendReceivingId: i.resendReceivingId,

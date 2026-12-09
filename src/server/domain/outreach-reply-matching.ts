@@ -9,8 +9,11 @@ import { emailDomain, isFreemailDomain } from './outreach';
  *   1. HEADER  — an id in In-Reply-To or References is one we sent.
  *   2. ADDRESS — the sender's address is a prospect's contact address.
  *   3. DOMAIN  — the sender's domain is a prospect's domain (or a subdomain of
- *                it). Never for freemail domains: half the small rescues on the
- *                list use gmail.com, so a domain match there names a stranger.
+ *                it). A prospect has two: its website's and its contact
+ *                mailbox's, which differ for most city shelters (site
+ *                haywardanimals.org, mail at hayward-ca.gov). Never for
+ *                freemail domains: half the small rescues on the list use
+ *                gmail.com, so a domain match there names a stranger.
  *
  * A match pauses that org's pending follow-ups before anyone classifies the
  * message, so the matcher returns EVERY prospect a rule matches rather than
@@ -134,12 +137,9 @@ export function matchOutreachReply(
 	// 3. DOMAIN
 	const domain = emailDomain(from);
 	if (!domain || isFreemailDomain(domain) || isOwnDomain(domain)) return null;
-	const byDomain = prospects.filter((p) => {
-		if (!p.domain) return false;
-		const pd = p.domain.toLowerCase();
-		if (isFreemailDomain(pd)) return false;
-		return domain === pd || domain.endsWith(`.${pd}`);
-	});
+	const byDomain = prospects.filter((p) =>
+		prospectDomains(p).some((pd) => domain === pd || domain.endsWith(`.${pd}`)),
+	);
 	if (byDomain.length > 0) {
 		return {
 			kind: 'DOMAIN',
@@ -148,4 +148,15 @@ export function matchOutreachReply(
 		};
 	}
 	return null;
+}
+
+/** A prospect's org domains: its stored domain and its mailbox's, never freemail. */
+function prospectDomains(p: ProspectRef): string[] {
+	const candidates = [p.domain, p.email ? emailDomain(p.email) : null];
+	return unique(
+		candidates
+			.filter((d): d is string => d !== null)
+			.map((d) => d.toLowerCase())
+			.filter((d) => !isFreemailDomain(d) && !isOwnDomain(d)),
+	);
 }
