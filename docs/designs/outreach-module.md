@@ -25,7 +25,7 @@ Code that is written once, tested in CI and run the same way every time removes 
 
 ## Scope for v1
 
-Version 1 sends approved first touches and their two follow-ups for all three tracks (youth, animal welfare, food bank), from a platform-admin page, on a Vercel cron.
+Version 1 sends approved first touches and their follow-ups for all three tracks (youth, animal welfare, food bank): FU1 and FU2 for animal welfare and food bank, FU1 only for youth, from a platform-admin page, on a Vercel cron.
 
 In scope:
 
@@ -67,8 +67,8 @@ Status values, as Prisma enums:
 Three rules the schema enforces:
 
 1. `OutreachMessage.idempotencyKey` is unique, so a message can be sent at most once even if two cron runs overlap.
-2. `(prospectId, touch)` is unique, so an organization can't get two first touches.
-3. The approval hash covers each message's recipient, subject, text and HTML. Editing any of them after approval drops the batch back to `PENDING_APPROVAL`.
+2. `(prospectId, touch)` is unique, and a prospect's org key is unique among live prospects across all tracks (a partial unique index), so an organization can't get two first touches. The org key is the normalized name plus the state; see `outreachOrgKey()`.
+3. The approval hash covers each message's recipient, subject, text and HTML, for every message in the batch including follow-ups. Editing any of them after approval drops the batch back to `PENDING_APPROVAL`. Removing a message sets it `SKIPPED` without changing the hash, so the rest of the batch stays approved.
 
 Delivery status is joined on `resendId` from the existing `EmailEvent` rows, not copied. Delivery events need no webhook change; only replies do (see Replies).
 
@@ -116,8 +116,8 @@ The gates carry over the safety rules Hermes enforced, as fixed code:
 | --- | --- | --- |
 | Kill switch: `OUTREACH_SENDING_ENABLED` env flag is on | Run | Send nothing; log the run |
 | Batch approved, approval hash matches current message contents | Batch | Batch to `HELD`, alert |
-| Send window open | Batch | Wait; past the end, batch to `HELD` |
-| Complaint brake: no new complaint since the last run | Run | Send nothing, alert |
+| Send window open (T1 only) | Batch | Wait; past the end, unsent T1s hold |
+| Complaint brake: no unacknowledged complaint | Run | Send nothing, alert; stays on until an admin acknowledges the complaint |
 | Recipient not in `OutreachSuppression` (email or org key) | Message | Message `SKIPPED`, reason recorded |
 | Address not suppressed in `EmailBounceStatus` | Message | Message `SKIPPED` |
 | No reply recorded from this organization | Message | Follow-up `SKIPPED` |
@@ -129,6 +129,8 @@ Sending:
 - Outreach uses its own `sendOutreachEmail()`, not the app's `sendEmail()`. That function wraps everything in the branded template and returns `false` without saying why. The outreach sender sends the approved text and HTML exactly as approved, passes the message's idempotency key to Resend, and throws on failure.
 - Before calling Resend, the run claims the message with a conditional update (`status = APPROVED` → `SENDING`). Two overlapping runs can't both claim it.
 - After a successful send, the message records `resendId` and `sentAt`, and FU1 gets its `scheduledFor`: 4 calendar days later for youth, 5 business days for animal welfare and food bank, with a weekend date moved to Monday.
+- A message found in `SENDING` at the start of a run (a run died between Resend and the database) is held for a human, never retried. Resend's idempotency key only lasts 24 hours, so a later retry could send it twice.
+- The sender sets its own `Message-ID` header (`<outreach.{messageId}@hello.volunteerready.org>`) and stores it, because Resend doesn't return the delivered one and reply matching needs it. PR 6 must confirm Resend keeps a custom `Message-ID`.
 - One failed message doesn't stop the batch. The rest still go, and the failure lands in `lastError` and the run's summary.
 - A failed gate never retries itself. The run alerts through the existing `admin-alerts` path.
 
@@ -139,7 +141,7 @@ Deliverability: the app's transactional mail and cold outreach shouldn't share a
 Replies land in the app, not in Hermes. They already reach Resend's inbound email for volunteerready.org, where Hermes polls them at 8:00 AM and 5:20 PM. The app takes that over.
 
 1. **Receive.** The existing `/api/resend/webhook` route also accepts `email.received`. The event is only a notification, so the app fetches the full message by its receiving ID. Only mail to a volunteerready.org address is stored. Anything else, including Resend's own account notices to other domains, is ignored.
-2. **Match.** `In-Reply-To` and `References` against sent messages first, then the sender's address, then the sender's domain against prospect domains.
+2. **Match.** `In-Reply-To` and `References` against sent messages first, then the sender's address, then the sender's domain against prospect domains. Freemail domains (gmail.com, yahoo.com and the like) never match by domain, and when one rule matches more than one prospect, all of them are paused.
 3. **Pause first.** On a match, that organization's pending follow-ups stop immediately, before anyone classifies the message. A wrongly paused follow-up costs a day; a follow-up sent after a reply costs the relationship.
 4. **Forward.** Every stored message, matched or not, is forwarded to the operator's inbox (an env var, not hard-coded) with the full original body and headers, as Hermes does today.
 5. **Classify.** The agent reads new inbound messages through the API and marks each one: human reply, opt-out, auto-reply, bounce notice or spam. An opt-out writes a suppression. An auto-reply can release the paused follow-ups. A human reply stays paused, and the agent logs the lead in AI Brain.
@@ -172,7 +174,19 @@ Hermes keeps sending until the app has sent one batch cleanly. Then sending swit
 4. **First live batch.** One small batch of approved first touches goes out from the app. Check the Resend IDs and the feed.
 5. **Cutover.** Turn off Hermes's send and follow-up jobs, its volunteerready.org reply polling and forwarding, and its `email.received` webhook in Resend. Turn on the app's forwarding. Hermes keeps discovery, reply classification and AI Brain logging through the API. The CSVs are archived, not deleted.
 
+Follow-ups Hermes already scheduled import into one `IMPORT`-source batch per track, approved by the import run, so the sender can carry them on under the same gates.
+
 The food-bank pause carries over: the food-bank track starts with new batches disabled, and follow-ups only.
+
+## Follow-ups and the send window
+
+The approval window applies to first touches only. FU1 and FU2 go out days later, after the window has closed and the batch is `SENT`, so they can't depend on either. They run under the batch's original approval (the hash covers their copy) and are scheduled for their due date at the same Pacific time of day the T1 window opened (`followUpScheduledFor()`). The sender's approval gate checks the hash, not the batch status: a batch that is `APPROVED`, `SENDING` or `SENT` with a matching hash may send its due follow-ups, and `REJECTED`, `HELD` or `PENDING_APPROVAL` may not.
+
+The daily cap counts every touch. A full batch of 25 first touches pushes that day's due follow-ups to the next weekday.
+
+## Copy checks
+
+`checkOutreachCopy()` enforces three rules in both the text and the HTML part: the postal-address footer (from `OUTREACH_POSTAL_ADDRESS`, so the address isn't in the repo), an opt-out line, and `utm_source`, `utm_medium` and `utm_campaign` on every link to volunteerready.org. Links to other sites, such as the calendar booking link, and our own unsubscribe links are exempt.
 
 ## Build order
 

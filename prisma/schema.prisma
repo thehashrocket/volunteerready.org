@@ -64,6 +64,8 @@ model User {
   orgVolunteers           OrgVolunteer[]
   addedOrgVolunteers      OrgVolunteer[]             @relation("OrgVolunteerAddedBy")
   orgVolunteerBlocks      OrgVolunteerBlock[]
+  outreachBatchApprovals  OutreachBatch[]            @relation("OutreachBatchApprovedBy")
+  outreachSuppressionAcks OutreachSuppression[]      @relation("OutreachSuppressionAcknowledgedBy")
   createdAt               DateTime                   @default(now())
   updatedAt               DateTime                   @updatedAt
 }
@@ -1356,4 +1358,319 @@ model OrgVolunteerBlock {
   // dance OrgVolunteer requires.
   @@unique([orgId, userId])
   @@index([userId])
+}
+
+// ---------------------------------------------------------------------------
+// Outreach module — cold outreach sending, approvals and replies
+// Design: docs/designs/outreach-module.md (epic #322, this is PR 1 / #323)
+//
+// Internal to the platform team: nothing here is org-scoped or org-visible.
+// Pure rules (org key, follow-up dates, approval hash, copy checks, reply
+// matching) live in src/server/domain/outreach*.ts.
+// ---------------------------------------------------------------------------
+
+enum OutreachTrack {
+  YOUTH
+  ANIMAL_WELFARE
+  FOOD_BANK
+}
+
+/// T1 is the first touch; FU1 and FU2 are its follow-ups. Youth sends no FU2
+/// (`TRACK_TOUCHES` in src/server/domain/outreach.ts).
+enum OutreachTouch {
+  T1
+  FU1
+  FU2
+}
+
+/// Where a prospect stands in the sequence. Mirrors Hermes's tracker
+/// `send_status` values so the import (PR 2) maps one to one.
+enum OutreachProspectStatus {
+  NEW
+  NEEDS_CONTACT
+  MANUAL_REVIEW
+  QUEUED
+  CONTACTED
+  IN_CONVERSATION
+  COMPLETED
+  OPTED_OUT
+  BOUNCED
+  DISQUALIFIED
+}
+
+enum OutreachBatchStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  SENDING
+  SENT
+  REJECTED
+  HELD
+}
+
+/// AGENT batches are drafted through the agent API; IMPORT batches hold the
+/// follow-ups Hermes already scheduled, so the sender can carry them on.
+enum OutreachBatchSource {
+  AGENT
+  IMPORT
+}
+
+enum OutreachMessageStatus {
+  DRAFT
+  APPROVED
+  SCHEDULED
+  SENDING
+  SENT
+  DELIVERED
+  BOUNCED
+  COMPLAINED
+  REPLIED
+  SKIPPED
+  HELD
+}
+
+/// Null on the row means "not classified yet".
+enum OutreachInboundClassification {
+  HUMAN_REPLY
+  OPT_OUT
+  AUTO_REPLY
+  BOUNCE_NOTICE
+  SPAM
+}
+
+/// Which rule tied an inbound message to a prospect, strongest first.
+enum OutreachReplyMatchKind {
+  HEADER
+  ADDRESS
+  DOMAIN
+}
+
+enum OutreachSuppressionReason {
+  DNC
+  OPT_OUT
+  REPLY
+  BOUNCE
+  COMPLAINT
+  MANUAL
+}
+
+enum OutreachSendRunOutcome {
+  RUNNING
+  COMPLETED
+  BLOCKED
+  FAILED
+}
+
+/// One organization researched or contacted.
+///
+/// `orgKey` is `outreachOrgKey(name, state)`: one live prospect per org across
+/// ALL tracks, enforced by the hand-written PARTIAL unique index
+/// "OutreachProspect_orgKey_live_key" (WHERE "deletedAt" IS NULL). Prisma cannot
+/// see it, so there is no generated unique input on orgKey: findFirst, then
+/// create, catching P2002. That index is what makes `@@unique([prospectId,
+/// touch])` on OutreachMessage mean "an organization gets one first touch".
+model OutreachProspect {
+  id             String                 @id @default(cuid())
+  /// Hermes's `lead_id` (AW-085, FB-001, YS-001). Null for app-native rows.
+  externalLeadId String?                @unique
+  track          OutreachTrack
+  orgName        String
+  orgKey         String
+  /// Two-letter state; part of orgKey so same-named orgs in different states
+  /// stay distinct.
+  state          String
+  county         String?
+  segment        String?
+  priority       String?
+  website        String?
+  /// Registrable domain of the org's site or mailbox. Null for freemail
+  /// mailboxes (gmail.com and friends), which say nothing about the org.
+  domain         String?
+  contactName    String?
+  contactRole    String?
+  /// Normalized (trim + lowercase). Null while the contact is unverified.
+  email          String?
+  phone          String?
+  /// Array of { url, quote, observedAt } the agent captured as evidence.
+  evidence       Json?
+  /// Array of strings shown to the approver ("already uses Volgistics").
+  warnings       Json?
+  notes          String?
+  status         OutreachProspectStatus @default(NEW)
+  createdAt      DateTime               @default(now())
+  updatedAt      DateTime               @updatedAt
+  deletedAt      DateTime?
+
+  messages        OutreachMessage[]
+  inboundMessages OutreachInboundMessage[]
+  suppressions    OutreachSuppression[]
+
+  @@index([orgKey])
+  @@index([domain])
+  @@index([email])
+  @@index([track, status])
+  @@index([deletedAt])
+}
+
+/// The approval unit. Approval covers every message in the batch — T1 and the
+/// follow-ups drafted with it — through `approvalHash`.
+model OutreachBatch {
+  id           String              @id @default(cuid())
+  track        OutreachTrack
+  source       OutreachBatchSource @default(AGENT)
+  status       OutreachBatchStatus @default(DRAFT)
+  /// The T1 send window. Follow-ups go out under the same approval on their own
+  /// scheduled day; see the design doc's "Follow-ups and the send window".
+  windowStart  DateTime?
+  windowEnd    DateTime?
+  approvedById String?
+  approvedAt   DateTime?
+  /// `outreachApprovalHash()` over every live message at approval time.
+  approvalHash String?
+  /// Rejection note the agent reads back through the API.
+  reviewNote   String?
+  heldReason   String?
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  deletedAt    DateTime?
+
+  approvedBy User?             @relation("OutreachBatchApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+  messages   OutreachMessage[]
+
+  @@index([status, windowStart])
+  @@index([approvedById])
+  @@index([deletedAt])
+}
+
+/// One email to one prospect.
+///
+/// Removing a message from a batch sets it SKIPPED rather than soft-deleting
+/// it, so `@@unique([prospectId, touch])` stays a plain unique: a prospect that
+/// was dropped from a batch is never silently re-queued for a first touch.
+model OutreachMessage {
+  id              String                @id @default(cuid())
+  prospectId      String
+  batchId         String
+  touch           OutreachTouch
+  toEmail         String
+  subject         String
+  text            String
+  html            String
+  /// `outreachMessageHash()` of to/subject/text/html.
+  payloadHash     String
+  /// Passed to Resend. Unique so two overlapping cron runs can't both send.
+  idempotencyKey  String                @unique
+  /// The Message-ID header we set on send, matched against In-Reply-To and
+  /// References on replies. Resend does not hand back the delivered header,
+  /// so the app supplies its own.
+  messageIdHeader String?               @unique
+  scheduledFor    DateTime?
+  sentAt          DateTime?
+  resendId        String?               @unique
+  status          OutreachMessageStatus @default(DRAFT)
+  skipReason      String?
+  lastError       String?
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+  deletedAt       DateTime?
+
+  prospect OutreachProspect         @relation(fields: [prospectId], references: [id], onDelete: Restrict)
+  batch    OutreachBatch            @relation(fields: [batchId], references: [id], onDelete: Restrict)
+  replies  OutreachInboundMessage[]
+
+  @@unique([prospectId, touch])
+  @@index([batchId])
+  @@index([status, scheduledFor])
+  @@index([toEmail])
+  @@index([deletedAt])
+}
+
+/// One email received at a volunteerready.org address.
+///
+/// One reply sent to two aliases arrives twice with different receiving IDs
+/// and the same RFC Message-ID, so both are unique.
+model OutreachInboundMessage {
+  id                String                         @id @default(cuid())
+  resendReceivingId String                         @unique
+  rfcMessageId      String?                        @unique
+  fromEmail         String
+  toEmails          String[]
+  subject           String
+  text              String?
+  html              String?
+  inReplyTo         String?
+  references        String[]
+  receivedAt        DateTime
+  prospectId        String?
+  /// The sent message the reply's headers pointed at, when matched by header.
+  matchedMessageId  String?
+  matchKind         OutreachReplyMatchKind?
+  classification    OutreachInboundClassification?
+  classifiedAt      DateTime?
+  forwardedAt       DateTime?
+  forwardResendId   String?
+  createdAt         DateTime                       @default(now())
+  updatedAt         DateTime                       @updatedAt
+  deletedAt         DateTime?
+
+  prospect       OutreachProspect? @relation(fields: [prospectId], references: [id], onDelete: SetNull)
+  matchedMessage OutreachMessage?  @relation(fields: [matchedMessageId], references: [id], onDelete: SetNull)
+
+  @@index([prospectId])
+  @@index([matchedMessageId])
+  @@index([classification, receivedAt])
+  @@index([deletedAt])
+}
+
+/// A blocked organization or address. At least one of orgKey, email or domain
+/// is set (CHECK constraint "OutreachSuppression_target_check").
+///
+/// A COMPLAINT row with `acknowledgedAt` null latches the complaint brake: the
+/// sender sends nothing until a platform admin acknowledges it.
+model OutreachSuppression {
+  id               String                    @id @default(cuid())
+  prospectId       String?
+  orgKey           String?
+  email            String?
+  domain           String?
+  reason           OutreachSuppressionReason
+  /// Where it came from: "agent", "import", "webhook", "unsubscribe", "admin".
+  source           String
+  note             String?
+  acknowledgedAt   DateTime?
+  acknowledgedById String?
+  createdAt        DateTime                  @default(now())
+  updatedAt        DateTime                  @updatedAt
+  deletedAt        DateTime?
+
+  prospect       OutreachProspect? @relation(fields: [prospectId], references: [id], onDelete: SetNull)
+  acknowledgedBy User?             @relation("OutreachSuppressionAcknowledgedBy", fields: [acknowledgedById], references: [id], onDelete: SetNull)
+
+  @@index([orgKey])
+  @@index([email])
+  @@index([domain])
+  @@index([prospectId])
+  @@index([reason, acknowledgedAt])
+  @@index([acknowledgedById])
+  @@index([deletedAt])
+}
+
+/// One execution of the outreach cron.
+model OutreachSendRun {
+  id           String                 @id @default(cuid())
+  startedAt    DateTime               @default(now())
+  finishedAt   DateTime?
+  outcome      OutreachSendRunOutcome @default(RUNNING)
+  /// Each gate's name and result, in the order they ran.
+  gateResults  Json?
+  sentCount    Int                    @default(0)
+  skippedCount Int                    @default(0)
+  failedCount  Int                    @default(0)
+  error        String?
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @updatedAt
+  deletedAt    DateTime?
+
+  @@index([startedAt])
+  @@index([deletedAt])
 }
