@@ -403,6 +403,49 @@ describe('handled replies', () => {
 		expect(plan.problems[0].severity).toBe('warning');
 	});
 
+	it('matches a reply from a colleague at the contact mailbox domain', () => {
+		const plan = buildOutreachImportPlan(
+			importInput({
+				trackers: {
+					ANIMAL_WELFARE: [
+						trackerRow({
+							lead_id: 'AW-124',
+							send_status: 'in_conversation',
+							Organization: 'Hayward Animal Shelter',
+							Email:
+								'Shelter.volunteers@hayward-ca.gov; animal.services@Hayward-ca.gov',
+							Website: 'https://www.haywardanimals.org/',
+						}),
+					],
+				},
+				// Two separate replies from the same person, weeks apart.
+				replies: [
+					{
+						...reply,
+						receivingIds: ['recv-nov'],
+						rfcMessageId: '<nov@outlook.com>',
+						organization: 'Hayward Animal Services',
+						sender: 'Anastasia.Peterson@hayward-ca.gov',
+					},
+					{
+						...reply,
+						receivingIds: ['recv-dec'],
+						rfcMessageId: '<dec@outlook.com>',
+						organization: 'Hayward Animal Services',
+						sender: 'Anastasia.Peterson@hayward-ca.gov',
+					},
+				],
+			}),
+		);
+		expect(plan.inbound.map((i) => [i.resendReceivingId, i.orgKey])).toEqual([
+			['recv-nov', 'ca:hayward-animal-shelter'],
+			['recv-dec', 'ca:hayward-animal-shelter'],
+		]);
+		expect(
+			plan.problems.filter((p) => p.source === 'reply_handling_actions.json'),
+		).toEqual([]);
+	});
+
 	it("reads Hermes's JSON shapes", () => {
 		expect(
 			readReplyActions({

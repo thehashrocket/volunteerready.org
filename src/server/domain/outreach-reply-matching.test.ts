@@ -108,6 +108,26 @@ describe('matchOutreachReply', () => {
 		).toEqual(['p-cattown']);
 	});
 
+	it("matches the contact mailbox's domain when the website's differs", () => {
+		// A city shelter: site on its own domain, mail on the city's.
+		const shelter: ProspectRef = {
+			id: 'p-hayward',
+			email: 'shelter.volunteers@hayward-ca.gov',
+			domain: 'haywardanimals.org',
+		};
+		expect(
+			matchOutreachReply(
+				{
+					from: 'Anastasia.Peterson@hayward-ca.gov',
+					inReplyTo: null,
+					references: [],
+				},
+				[],
+				[...prospects, shelter],
+			),
+		).toEqual({ kind: 'DOMAIN', prospectIds: ['p-hayward'], messageId: null });
+	});
+
 	it('never matches a freemail sender by domain', () => {
 		for (const from of ['stranger@gmail.com', 'stranger@yahoo.com']) {
 			expect(
