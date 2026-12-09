@@ -94,6 +94,17 @@ Approval stays valid for the window the approver sets, not for a calendar date. 
 
 A small dashboard on the same page lists batches by status, today's sends, recent bounces and complaints, and the last five send runs with their gate results.
 
+What the page does in each case, as built in PR 4:
+
+- **Who.** Platform admins only, and every action is refused while impersonating, so the audit log names the person who really approved. Each action writes its `AuditLog` row in the same transaction as the change.
+- **Approve.** The window is entered as a Pacific date and two Pacific times, whatever the browser's zone. It is refused if it ends in the past, runs past 8 hours, starts more than 14 days out, or never overlaps the sender's weekday 8 AM to 4 PM. Approval pins the approval hash of exactly what the approver loaded: if any message changed since the page was read, the approval is refused (409) and the page reloads. Every copy is re-checked against `OUTREACH_POSTAL_ADDRESS` before approval. T1s are scheduled at the window's start; follow-ups wait for the sender to date them from the real T1 send.
+- **Edit.** Allowed on anything that hasn't gone out or been removed, and only if the new copy passes the copy check. Any edit sends the whole batch back to `PENDING_APPROVAL`, however far along it was.
+- **Remove.** Takes that touch and every later unsent touch for the same organization. Removing a T1 takes the organization out of the batch and moves it to `MANUAL_REVIEW`, where the agent can't draft it again until a person decides. The approval stands for the rest of the batch.
+- **Reject.** Only while nothing in the batch has gone out. The note goes to the agent through the status feed, and the batch's organizations go back to `NEW` so the agent can redraft them.
+- **Hold.** Stops an approved batch, including one whose T1s are sent and whose follow-ups are pending. Re-approve with a new window to resume.
+- **Concurrency.** Every write is conditional on the batch as the approver last read it. Edits and removals bump it, so two admins, or one admin in two tabs, can't approve a batch the other just changed.
+- **Rendering.** The HTML renders in a sandboxed iframe with no scripts, forms or same-origin access.
+
 ## Sender
 
 A new cron route, `/api/cron/outreach-send`, runs every 15 minutes on weekdays from 8 AM to 4 PM Pacific. It uses the existing `cron-auth` and `CronJobRun` pattern. Each run picks up messages whose batch is `APPROVED`, whose window is open and whose `scheduledFor` has passed, then checks them before sending.
