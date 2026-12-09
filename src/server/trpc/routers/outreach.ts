@@ -9,6 +9,7 @@ import {
 } from '@/server/domain/outreach-approval';
 import {
 	type ApprovalActor,
+	acknowledgeOutreachComplaint,
 	approveOutreachBatch,
 	editOutreachMessage,
 	getOutreachBatch,
@@ -102,4 +103,10 @@ export const outreachRouter = createTRPCRouter({
 	removeMessage: platformAdminProcedure
 		.input(removeMessageInput)
 		.mutation(({ ctx, input }) => removeOutreachMessage(input, actorOf(ctx))),
+
+	acknowledgeComplaint: platformAdminProcedure
+		.input(z.object({ suppressionId: z.string().min(1).max(64) }))
+		.mutation(({ ctx, input }) =>
+			acknowledgeOutreachComplaint(input, actorOf(ctx)),
+		),
 });

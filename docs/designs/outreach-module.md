@@ -147,6 +147,17 @@ Sending:
 
 Deliverability: the app's transactional mail and cold outreach shouldn't share a sending domain's reputation. Outreach sends from the verified subdomain `hello.volunteerready.org`, with Reply-To on the main volunteerready.org domain, a `List-Unsubscribe` header and a one-click unsubscribe link that writes an `OutreachSuppression` row. The digest unsubscribe token code is the pattern to copy. A new domain has no sending history, so the first batches stay small; the daily cap enforces that.
 
+As built in PR 6:
+
+- **Schedule.** The cron fires every 15 minutes across the UTC hours that cover both PST and PDT (`*/15 0,15-23 * * *`); the run's own send-hours gate (weekdays, 8:00 to 16:59 Pacific) decides. Outside those hours a run records itself and stops, without an alert.
+- **Run gates, in order.** Kill switch (off = dry run: every gate runs, nothing is written except the `OutreachSendRun` row, which records what would have gone), config (sending on with `OUTREACH_FROM_EMAIL`, `OUTREACH_REPLY_TO` or `OUTREACH_UNSUBSCRIBE_SECRET` unset blocks and alerts), send hours, complaint brake, daily cap.
+- **Complaint brake.** Each run turns `COMPLAINED` webhook events on outreach messages into `COMPLAINT` suppressions (once per Resend id), then refuses to send while any is unacknowledged. It alerts when the brake first engages or a new complaint arrives, not every 15 minutes. The approval page's dashboard lists every unacknowledged complaint with an Acknowledge button; acknowledging releases the brake but the suppression stays.
+- **Window.** A T1 before its window waits. A T1 at or past its window's end holds the whole batch (`WINDOW_EXPIRED`) with an alert, because re-approving with a new window re-dates every unsent T1; its follow-ups wait with it.
+- **Message gates** skip that touch and every later touch of the prospect in the batch, with the reason on the row. An auto-reply, bounce notice or spam doesn't count as the org replying; unclassified mail does. Two prospects with the same org key due in one run: only the first T1 goes.
+- **After a send.** The next touch goes `APPROVED` → `SCHEDULED` with its date at the T1 window's time of day; the prospect goes to `CONTACTED`; the batch to `SENDING`, then `SENT` once nothing is left to go.
+- **Message-ID.** The sender sets its own and stores it on claim, so a reply matches even if the run dies after Resend accepts. After the send it reads the delivered `message_id` back from Resend and stores that instead if it differs. Whether Resend keeps a custom Message-ID is checked after the first live send (`docs/post-deploy-checks.md`).
+- **Unsubscribe.** The signed link rides in `List-Unsubscribe` (with `List-Unsubscribe-Post: List-Unsubscribe=One-Click`) only: the body is sent exactly as approved and already carries the "reply and I'll stop" line. GET shows a confirmation page, POST writes an `OPT_OUT` suppression for the address and org, marks the prospect `OPTED_OUT` and skips its unsent messages.
+
 ## Replies
 
 Replies land in the app, not in Hermes. They already reach Resend's inbound email for volunteerready.org, where Hermes polls them at 8:00 AM and 5:20 PM. The app takes that over.

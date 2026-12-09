@@ -16,6 +16,7 @@ const { mockIsPlatformAdmin, service } = vi.hoisted(() => ({
 		holdOutreachBatch: vi.fn(),
 		editOutreachMessage: vi.fn(),
 		removeOutreachMessage: vi.fn(),
+		acknowledgeOutreachComplaint: vi.fn(),
 	},
 }));
 
@@ -106,7 +107,11 @@ describe('outreach router access', () => {
 		await expect(c.removeMessage({ messageId: 'm1' })).rejects.toMatchObject({
 			code: 'FORBIDDEN',
 		});
+		await expect(
+			c.acknowledgeComplaint({ suppressionId: 's1' }),
+		).rejects.toMatchObject({ code: 'FORBIDDEN' });
 		for (const fn of [
+			service.acknowledgeOutreachComplaint,
 			service.approveOutreachBatch,
 			service.rejectOutreachBatch,
 			service.holdOutreachBatch,
@@ -115,6 +120,19 @@ describe('outreach router access', () => {
 		]) {
 			expect(fn).not.toHaveBeenCalled();
 		}
+	});
+
+	it('acknowledges a complaint as the real admin, and refuses a non-admin', async () => {
+		await caller(asAdmin).acknowledgeComplaint({ suppressionId: 's1' });
+		expect(service.acknowledgeOutreachComplaint).toHaveBeenCalledWith(
+			{ suppressionId: 's1' },
+			{ userId: ADMIN },
+		);
+		mockIsPlatformAdmin.mockResolvedValue(false);
+		await expect(
+			caller(asAdmin).acknowledgeComplaint({ suppressionId: 's2' }),
+		).rejects.toMatchObject({ code: 'FORBIDDEN' });
+		expect(service.acknowledgeOutreachComplaint).toHaveBeenCalledTimes(1);
 	});
 
 	it('refuses approval and edits without the footer address to check against', async () => {

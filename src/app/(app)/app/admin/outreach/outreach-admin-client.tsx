@@ -3,14 +3,18 @@
 import { Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
+import { toast } from 'sonner';
 import {
 	QueryErrorCard,
+	safeCaughtErrorMessage,
 	safeErrorMessage,
 } from '@/components/app/query-error-card';
 import { PageHeader } from '@/components/page-header';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { usePendingIds } from '@/lib/hooks/use-pending-ids';
 import { trpc } from '@/lib/trpc/client';
 import {
 	BATCH_STATUS_LABEL,
@@ -73,20 +77,9 @@ function Dashboard() {
 	}
 	const d = query.data;
 	if (!d) return null;
-	const unacked = d.deliveryProblems.filter(
-		(p) => p.reason === 'COMPLAINT' && !p.acknowledgedAt,
-	);
 	return (
 		<div className="space-y-4">
-			{unacked.length > 0 ? (
-				<Card role="alert" className="border-destructive/40 p-4 text-sm">
-					<strong>
-						{unacked.length} unacknowledged complaint
-						{unacked.length === 1 ? '' : 's'}.
-					</strong>{' '}
-					The sender stops all outreach until each is acknowledged.
-				</Card>
-			) : null}
+			<ComplaintAlert complaints={d.unacknowledgedComplaints} />
 			<dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
 				<Stat
 					label="Needs review"
@@ -286,5 +279,79 @@ function Loading() {
 		>
 			<Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
 		</div>
+	);
+}
+
+type Complaint = {
+	id: string;
+	email: string | null;
+	orgKey: string | null;
+	createdAt: Date | string;
+};
+
+/**
+ * The complaint brake (#328): the sender refuses to run while any complaint
+ * is unacknowledged. Acknowledging doesn't lift the suppression; that address
+ * and org stay off the list for good.
+ */
+function ComplaintAlert({ complaints }: { complaints: Complaint[] }) {
+	const utils = trpc.useUtils();
+	const pending = usePendingIds();
+	const ack = trpc.outreach.acknowledgeComplaint.useMutation({
+		onMutate: ({ suppressionId }) => pending.start(suppressionId),
+		onSettled: (_d, _e, { suppressionId }) => pending.finish(suppressionId),
+	});
+	if (complaints.length === 0) return null;
+
+	async function onAck(id: string) {
+		try {
+			await ack.mutateAsync({ suppressionId: id });
+			toast.success('Complaint acknowledged.');
+		} catch (err) {
+			toast.error(
+				safeCaughtErrorMessage(err) ?? "Couldn't acknowledge the complaint.",
+			);
+		}
+		await utils.outreach.dashboard.invalidate();
+	}
+
+	return (
+		<Card role="alert" className="gap-3 border-destructive/40 p-4 text-sm">
+			<p>
+				<strong>
+					{complaints.length} unacknowledged complaint
+					{complaints.length === 1 ? '' : 's'}.
+				</strong>{' '}
+				The sender stops all outreach until each is acknowledged. The address
+				and organization stay suppressed either way.
+			</p>
+			<ul className="divide-y">
+				{complaints.map((c) => (
+					<li
+						key={c.id}
+						className="flex flex-wrap items-center justify-between gap-2 py-2"
+					>
+						<span className="min-w-0 break-all">
+							{c.email ?? c.orgKey ?? 'Unknown recipient'}
+							<span className="text-muted-foreground">
+								{' '}
+								· {pacificDateTime(c.createdAt)}
+							</span>
+						</span>
+						<Button
+							size="sm"
+							variant="outline"
+							disabled={pending.has(c.id)}
+							onClick={() => onAck(c.id)}
+						>
+							{pending.has(c.id) ? (
+								<Loader2 className="h-4 w-4 animate-spin" />
+							) : null}
+							Acknowledge
+						</Button>
+					</li>
+				))}
+			</ul>
+		</Card>
 	);
 }

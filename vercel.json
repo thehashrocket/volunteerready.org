@@ -30,6 +30,10 @@
 			"schedule": "0 8 * * 1"
 		},
 		{
+			"path": "/api/cron/outreach-send",
+			"schedule": "*/15 0,15-23 * * *"
+		},
+		{
 			"path": "/api/cron/outreach-inbound",
 			"schedule": "20 * * * *"
 		},
