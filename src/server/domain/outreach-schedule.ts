@@ -22,7 +22,7 @@ export const OUTREACH_TIME_ZONE = 'America/Los_Angeles';
 export type CivilDate = string;
 
 /** Time of day in Pacific time. */
-export type WallTime = { hour: number; minute: number };
+export type WallTime = { hour: number; minute: number; second?: number };
 
 /** Default T1 window: 9:00 to 10:00 AM Pacific. */
 export const DEFAULT_WINDOW_START: WallTime = { hour: 9, minute: 0 };
@@ -145,6 +145,7 @@ export function pacificInstant(date: CivilDate, time: WallTime): Date {
 		d.getUTCDate(),
 		time.hour,
 		time.minute,
+		time.second ?? 0,
 	);
 	// Two passes: the offset at the naive guess can differ from the offset at
 	// the answer only across a transition.
