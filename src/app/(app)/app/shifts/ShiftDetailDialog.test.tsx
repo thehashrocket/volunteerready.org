@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
 	shift: null as unknown,
 	waitlist: [] as unknown[],
+	sendEmail: vi.fn(),
 }));
 
 vi.mock('@tanstack/react-query', () => ({
@@ -21,11 +22,16 @@ vi.mock('@/lib/trpc/client', () => ({
 			markAttendance: {
 				useMutation: () => ({ mutate: vi.fn(), isPending: false }),
 			},
+			emailConfirmed: {
+				useMutation: () => ({ mutate: mocks.sendEmail, isPending: false }),
+			},
 		},
 	},
 }));
 
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('sonner', () => ({
+	toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() },
+}));
 
 // The picker has its own suite; here it only has to be identifiable.
 vi.mock('./AssignVolunteerPicker', () => ({
@@ -194,5 +200,45 @@ describe('ShiftDetailDialog — capacity', () => {
 
 		const count = screen.getByText('2 / 9');
 		expect(count.className).not.toContain('text-warning-foreground');
+	});
+});
+
+describe('ShiftDetailDialog — email confirmed volunteers', () => {
+	it('opens a composer and sends subject and body for this shift', async () => {
+		const user = await openDialog(false);
+
+		await user.click(
+			screen.getByRole('button', { name: /email confirmed volunteers/i }),
+		);
+		expect(
+			screen.getByText(/goes to all 2 confirmed volunteers/i),
+		).toBeInTheDocument();
+		await user.type(screen.getByLabelText('Message'), 'Meet at gate B.');
+		await user.click(screen.getByRole('button', { name: 'Send email' }));
+
+		expect(mocks.sendEmail).toHaveBeenCalledWith({
+			shiftId: 'shift-1',
+			subject: 'About your shift: Saturday Morning Sort',
+			body: 'Meet at gate B.',
+		});
+	});
+
+	it('is available without the roster flag, and disabled with nobody confirmed', async () => {
+		mocks.shift = makeShift([makeSignup('a', 'WAITLISTED', 'ACTIVE')]);
+		await openDialog(false);
+
+		expect(
+			screen.getByRole('button', { name: /email confirmed volunteers/i }),
+		).toBeDisabled();
+	});
+
+	it('does not send an empty message', async () => {
+		const user = await openDialog(false);
+		await user.click(
+			screen.getByRole('button', { name: /email confirmed volunteers/i }),
+		);
+
+		expect(screen.getByRole('button', { name: 'Send email' })).toBeDisabled();
+		expect(mocks.sendEmail).not.toHaveBeenCalled();
 	});
 });

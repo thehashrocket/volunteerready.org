@@ -212,6 +212,7 @@ docs/
 
 - User-facing application status routes live at `src/app/(app)/app/my-applications` and `src/app/(app)/app/my-applications/[id]`.
 - Email-based status lookup lives under `src/app/apply/status`.
+- Shift messaging ("Email confirmed volunteers" in the shift dialog, tRPC `shifts.emailConfirmed`): domain `shift-message.ts`, service `shiftMessageService.ts`. Reply-To is the sender (from `findEmailByUserId`), not `suppressUnclaimed`, paced 600ms, capped at 50, refused while impersonating
 - QR check-in: token lib at `src/server/lib/checkin-token.ts`, scanner at `src/app/(app)/app/scan/`, QR display at `src/components/app/qr-checkin-code.tsx`
 - Geo check-in: `src/components/app/geo-checkin.tsx` + `src/server/lib/geo.ts`
 - Geo landing pages: data at `src/lib/locations.ts`, pages at `src/app/(public)/locations/`, components `location-hero.tsx`, `comparison-table.tsx`, `local-proof-section.tsx`, `lead-capture-form.tsx`, `coordinator-block.tsx` (one county page each, via `coordinatorBlock`). `LocationHero`'s screenshot is an LCP image: source it from `MARKETING_SCREENSHOTS`/`CAPTURE_FRAME`, never wrap it in `FadeInOnScroll`, keep an explicit `sizes`

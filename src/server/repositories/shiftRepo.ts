@@ -186,3 +186,23 @@ export async function updateShift(tx: TxClient, input: UpdateShiftInput) {
 export async function deleteShift(tx: TxClient, id: string) {
 	return tx.shift.delete({ where: { id } });
 }
+
+/**
+ * What a coordinator's message to a shift needs: the shift's label, the org's
+ * name and time zone, and the address of everyone CONFIRMED on it. Not
+ * org-scoped itself — callers run `requireOrgShift` first.
+ */
+export async function findShiftMessageContext(shiftId: string) {
+	return prisma.shift.findUnique({
+		where: { id: shiftId },
+		select: {
+			title: true,
+			startTime: true,
+			organization: { select: { name: true, timezone: true } },
+			signups: {
+				where: { status: 'CONFIRMED' },
+				select: { user: { select: { email: true } } },
+			},
+		},
+	});
+}

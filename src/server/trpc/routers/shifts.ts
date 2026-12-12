@@ -1,5 +1,6 @@
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import { shiftMessageSchema } from '@/server/domain/shift-message';
 import {
 	generateCheckinTokenFromEnv,
 	validateCheckinTokenFromEnv,
@@ -9,6 +10,7 @@ import {
 	requireOrgShift,
 	requireOwnSignup,
 } from '@/server/services/shiftAccessService';
+import { emailConfirmedVolunteers } from '@/server/services/shiftMessageService';
 import {
 	cancelShift,
 	completeShift,
@@ -173,6 +175,39 @@ export const shiftsRouter = createTRPCRouter({
 	getSignups: staffProcedure
 		.input(z.object({ shiftId: z.string() }))
 		.query(({ ctx, input }) => getShiftSignups(input.shiftId, ctx.orgId)),
+
+	// ---- Staff: Message the people on a shift --------------------------------
+
+	/**
+	 * Email everyone CONFIRMED on a shift. Replies go to the sending coordinator.
+	 *
+	 * Refused while impersonating: the mail reaches real volunteers' inboxes
+	 * with a coordinator's address as Reply-To, and nobody but that coordinator
+	 * should be able to put words in their mouth. Rate limited per org because
+	 * each call fans out to up to SHIFT_MESSAGE_MAX_RECIPIENTS sends.
+	 */
+	emailConfirmed: staffProcedure
+		.use(
+			rateLimitByOrg({
+				limit: 10,
+				windowSeconds: 60 * 60,
+				prefix: 'shifts:email-confirmed',
+			}),
+		)
+		.input(shiftMessageSchema)
+		.mutation(({ ctx, input }) => {
+			if (impersonatedBy(ctx)) {
+				throw new TRPCError({
+					code: 'FORBIDDEN',
+					message: 'Stop impersonating before emailing volunteers.',
+				});
+			}
+			return emailConfirmedVolunteers({
+				...input,
+				orgId: ctx.orgId,
+				actorId: requireUserId(ctx.session),
+			});
+		}),
 
 	// ---- Staff: Assign from the roster ---------------------------------------
 

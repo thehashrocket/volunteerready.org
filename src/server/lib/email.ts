@@ -35,7 +35,12 @@ export async function sendEmail(
 	to: string,
 	subject: string,
 	htmlContent: string,
-	opts?: { isCritical?: boolean; suppressUnclaimed?: boolean },
+	opts?: {
+		isCritical?: boolean;
+		suppressUnclaimed?: boolean;
+		/** Where a recipient's reply goes, e.g. the coordinator who wrote it. */
+		replyTo?: string;
+	},
 ): Promise<boolean> {
 	try {
 		// Critical mail (FCRA adverse-action notices) bypasses BOTH guards.
@@ -87,6 +92,7 @@ export async function sendEmail(
 			to,
 			subject,
 			html: buildEmailHtml(htmlContent),
+			...(opts?.replyTo ? { replyTo: opts.replyTo } : {}),
 		});
 
 		// SECURITY: Resend does NOT throw on a rejected send. Its response type is

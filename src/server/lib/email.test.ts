@@ -69,6 +69,18 @@ describe('sendEmail', () => {
 		);
 	});
 
+	it('passes replyTo through only when given', async () => {
+		await sendEmail('ada@example.test', 'S', '<p>hi</p>', {
+			replyTo: 'coord@example.test',
+		});
+		expect(mocks.send).toHaveBeenLastCalledWith(
+			expect.objectContaining({ replyTo: 'coord@example.test' }),
+		);
+
+		await sendEmail('ada@example.test', 'S', '<p>hi</p>');
+		expect(mocks.send.mock.lastCall?.[0]).not.toHaveProperty('replyTo');
+	});
+
 	it('SECURITY: returns FALSE when Resend REJECTS without throwing', async () => {
 		// The dominant failure, and the one a `try/catch` cannot see. Resend
 		// resolves `{ data: null, error }` for a 429, a 401 and a network fault.
