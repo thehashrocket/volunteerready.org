@@ -41,6 +41,7 @@ const mocks = vi.hoisted(() => ({
 	assignVolunteerToShift: vi.fn(),
 	getAssignableVolunteers: vi.fn(),
 	isFeatureEnabled: vi.fn(),
+	emailConfirmedVolunteers: vi.fn(),
 }));
 
 vi.mock('@/server/services/featureFlagService', async () => {
@@ -92,6 +93,10 @@ vi.mock('@/server/services/shiftSignupService', () => ({
 	signUpForShift: vi.fn(),
 	assignVolunteerToShift: mocks.assignVolunteerToShift,
 	getAssignableVolunteers: mocks.getAssignableVolunteers,
+}));
+
+vi.mock('@/server/services/shiftMessageService', () => ({
+	emailConfirmedVolunteers: mocks.emailConfirmedVolunteers,
 }));
 
 vi.mock('@/server/services/shiftAccessService', () => ({
@@ -469,5 +474,49 @@ describe('assign procedures are gated by the roster flag', () => {
 				impersonatedBy: 'real-admin',
 			}),
 		);
+	});
+});
+
+describe('emailConfirmed', () => {
+	it('SECURITY: passes ctx.orgId and the session user, never input', async () => {
+		mocks.emailConfirmedVolunteers.mockResolvedValue({
+			sent: 1,
+			failed: 0,
+			noEmail: 0,
+		});
+
+		await caller().emailConfirmed({
+			shiftId: SHIFT_ID,
+			subject: 'Hi',
+			body: 'Pickup moved',
+		});
+
+		expect(mocks.emailConfirmedVolunteers).toHaveBeenCalledWith({
+			shiftId: SHIFT_ID,
+			subject: 'Hi',
+			body: 'Pickup moved',
+			orgId: CTX_ORG_ID,
+			actorId: ACTOR_ID,
+		});
+	});
+
+	it('SECURITY: is refused while impersonating', async () => {
+		const impersonating = callerFactory(
+			createMockTrpcContext({
+				session: { user: { id: ACTOR_ID } } as never,
+				realUserId: 'platform-admin',
+				orgId: CTX_ORG_ID,
+				role: 'STAFF',
+			}),
+		);
+
+		await expect(
+			impersonating.emailConfirmed({
+				shiftId: SHIFT_ID,
+				subject: 'Hi',
+				body: 'x',
+			}),
+		).rejects.toMatchObject({ code: 'FORBIDDEN' });
+		expect(mocks.emailConfirmedVolunteers).not.toHaveBeenCalled();
 	});
 });

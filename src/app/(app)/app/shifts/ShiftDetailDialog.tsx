@@ -1,7 +1,7 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, MapPin, Users, XCircle } from 'lucide-react';
+import { CheckCircle2, Mail, MapPin, Users, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { safeErrorMessage } from '@/components/app/query-error-card';
@@ -28,6 +28,7 @@ import { trpc } from '@/lib/trpc/client';
 import { cn } from '@/lib/utils';
 import type { SignupStatus } from '@/server/domain/shift';
 import { AssignVolunteerPicker } from './AssignVolunteerPicker';
+import { EmailShiftVolunteersForm } from './EmailShiftVolunteersForm';
 
 /**
  * Shift detail: capacity, the assign picker, signups and attendance, waitlist.
@@ -52,6 +53,7 @@ export function ShiftDetailDialog({
 	children: React.ReactNode;
 }) {
 	const [open, setOpen] = useState(false);
+	const [composing, setComposing] = useState(false);
 	const qc = useQueryClient();
 	const { data: shift } = trpc.shifts.getById.useQuery(
 		{ id: shiftId },
@@ -98,7 +100,13 @@ export function ShiftDetailDialog({
 	const overCapacity = !!shift && confirmed.length > shift.capacity;
 
 	return (
-		<Dialog open={open} onOpenChange={setOpen}>
+		<Dialog
+			open={open}
+			onOpenChange={(next) => {
+				setOpen(next);
+				if (!next) setComposing(false);
+			}}
+		>
 			<DialogTrigger asChild>{children}</DialogTrigger>
 			<DialogContent className="max-w-2xl">
 				<DialogHeader>
@@ -165,8 +173,17 @@ export function ShiftDetailDialog({
 									<MapPin className="h-4 w-4" /> {shift.location}
 								</span>
 							)}
-							{hasVolunteerRoster && (
-								<span className="ml-auto">
+							<span className="ml-auto flex flex-wrap gap-2">
+								<Button
+									variant="outline"
+									size="sm"
+									onClick={() => setComposing(true)}
+									disabled={confirmed.length === 0 || composing}
+								>
+									<Mail className="mr-2 h-4 w-4" aria-hidden="true" />
+									Email confirmed volunteers
+								</Button>
+								{hasVolunteerRoster && (
 									<AssignVolunteerPicker
 										shiftId={shift.id}
 										shiftTitle={shift.title}
@@ -174,9 +191,18 @@ export function ShiftDetailDialog({
 										confirmedCount={confirmed.length}
 										onAssigned={() => qc.invalidateQueries()}
 									/>
-								</span>
-							)}
+								)}
+							</span>
 						</div>
+
+						{composing && (
+							<EmailShiftVolunteersForm
+								shiftId={shift.id}
+								shiftTitle={shift.title}
+								recipientCount={confirmed.length}
+								onDone={() => setComposing(false)}
+							/>
+						)}
 
 						{/*
 						 * The disclosure that matters most. Assignment happens weeks out;
